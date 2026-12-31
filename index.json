@@ -2,6 +2,24 @@
   "format": 1,
   "worlds": [
     {
+      "id": "Marquee",
+      "name": "The Marquee",
+      "format": 1,
+      "file": "Marquee.vwf",
+      "image": "images/Marquee.png",
+      "size": 2986337,
+      "sha256": "709d4ff74f33a46df5683dd388049e9024813ec5871a78e2180e7f4b5a8a2e63"
+    },
+    {
+      "id": "Penthouse",
+      "name": "Penthouse",
+      "format": 1,
+      "file": "Penthouse.vwf",
+      "image": "images/Penthouse.png",
+      "size": 5276440,
+      "sha256": "293cce46fcdd0ac463c92e564cfde3586c5869b9197570c92ac5785a2a88eae9"
+    },
+    {
       "id": "StationSquare",
       "name": "Station Square",
       "format": 1,
@@ -18,6 +36,15 @@
       "image": "images/SteveJobsTheater.png",
       "size": 9057258,
       "sha256": "89e01e2fd417a5f69a754d539dd69ed9e22f065bdf9a272a9fd6c0885c29a7f7"
+    },
+    {
+      "id": "Stillwater",
+      "name": "Stillwater",
+      "format": 1,
+      "file": "Stillwater.vwf",
+      "image": "images/Stillwater.png",
+      "size": 4320770,
+      "sha256": "fbe09ff5023c7f6644935576fe06bb264ba9a019a2ce76e5f6654adf1b13f2c5"
     },
     {
       "id": "WavePool",

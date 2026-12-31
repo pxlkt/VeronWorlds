@@ -4,9 +4,14 @@ What the worlds here are made with. Nobody needs it to use them.
 
 | World | Made by |
 | --- | --- |
-| `WavePool.vwf` | `WavePool.py`, `kit.py`, `prints.py` |
-| `SteveJobsTheater.vwf` | `SteveJobsTheater.py`, `kit.py`, `prints.py` |
+| `Marquee.vwf` | [`cinema.json`](https://github.com/pxlkt/veron/blob/main/worlds/cinema.json) in Veron |
+| `Penthouse.vwf` | [`penthouse.json`](https://github.com/pxlkt/veron/blob/main/worlds/penthouse.json) in Veron |
 | `StationSquare.vwf` | [`StationSquare/`](StationSquare), which does all of it by itself |
+| `SteveJobsTheater.vwf` | `SteveJobsTheater.py`, `kit.py`, `prints.py` |
+| `Stillwater.vwf` | [`stillwater.json`](https://github.com/pxlkt/veron/blob/main/worlds/stillwater.json) in Veron |
+| `WavePool.vwf` | `WavePool.py`, `kit.py`, `prints.py` |
+
+The Marquee, Penthouse, Stillwater and the Wave Pool come with Veron. The first three are written by hand, so there is no script for them.
 
 ## Wave Pool and Steve Jobs Theater
 
