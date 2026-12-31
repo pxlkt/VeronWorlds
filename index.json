@@ -2,6 +2,15 @@
   "format": 1,
   "worlds": [
     {
+      "id": "SteveJobsTheater",
+      "name": "Steve Jobs Theater",
+      "format": 1,
+      "file": "SteveJobsTheater.vwf",
+      "image": "images/SteveJobsTheater.png",
+      "size": 9057258,
+      "sha256": "89e01e2fd417a5f69a754d539dd69ed9e22f065bdf9a272a9fd6c0885c29a7f7"
+    },
+    {
       "id": "WavePool",
       "name": "Wave Pool",
       "format": 1,
