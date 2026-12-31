@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "worlds": [
+    {
+      "id": "WavePool",
+      "name": "Wave Pool",
+      "format": 1,
+      "file": "WavePool.vwf",
+      "image": "images/WavePool.png",
+      "size": 16969990,
+      "sha256": "827be4a4823fd46a0d4d92f83948ef81f6c683f573405c594f9de9fd75ca2eca"
+    }
+  ]
+}
