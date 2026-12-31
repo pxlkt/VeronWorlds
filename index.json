@@ -2,6 +2,15 @@
   "format": 1,
   "worlds": [
     {
+      "id": "StationSquare",
+      "name": "Station Square",
+      "format": 1,
+      "file": "StationSquare.vwf",
+      "image": "images/StationSquare.png",
+      "size": 22159389,
+      "sha256": "eccac1e14420738550611f04721a3f4a9e13fe64778cd951388051eea45f3f87"
+    },
+    {
       "id": "SteveJobsTheater",
       "name": "Steve Jobs Theater",
       "format": 1,
@@ -16,8 +25,8 @@
       "format": 1,
       "file": "WavePool.vwf",
       "image": "images/WavePool.png",
-      "size": 16969990,
-      "sha256": "827be4a4823fd46a0d4d92f83948ef81f6c683f573405c594f9de9fd75ca2eca"
+      "size": 20386661,
+      "sha256": "1ee511dc96fd447d513939d97177b0b074a5740cfa6b7dbe185a3a8e4f4a3dd7"
     }
   ]
 }

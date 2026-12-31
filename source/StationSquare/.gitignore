@@ -1,0 +1,12 @@
+.venv/
+baked/
+checks/
+views/
+*.so
+*.npy
+*.pkl
+allowed.png
+routes.txt
+thumbnail.png
+world.json
+StationSquare.vwf
