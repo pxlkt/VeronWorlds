@@ -1,6 +1,6 @@
 """What rooms are built with: shapes, what they are made of, and things of both that
-stand in more than one of them. WavePool.py and SteveJobsTheater.py write worlds
-with it, and docs/WORLDS.md in Veron says what the shapes mean.
+stand in more than one of them. WavePool.py, SteveJobsTheater.py and furniture.py
+make theirs with it, and docs/WORLDS.md in Veron says what the shapes mean.
 
 Meters, x to the right, y up, z toward the back. A thing stands at 0 and faces -z.
 """

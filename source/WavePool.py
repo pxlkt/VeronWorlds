@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Wave Pool: build/wave-pool.json, a resort by the sea.
+"""Builds the Wave Pool: build/WavePool.json, a resort by the sea.
 
 Its palms, plants, hotel and islands are grown and bent by rules, which is more
 than anyone would write down by hand. README.md says what to run after this:
@@ -16,7 +16,7 @@ from pathlib import Path
 import kit
 from kit import *
 
-OUT = Path(__file__).resolve().parent / "build/wave-pool.json"
+OUT = Path(__file__).resolve().parent / "build/WavePool.json"
 OUT.parent.mkdir(exist_ok=True)
 DECK, STEP, HIGH = 0.375, 0.525, 0.675
 # Where one walks: to either side, ahead beside the screen, and back.

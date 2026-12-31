@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Steve Jobs Theater: build/steve-jobs-theater.json.
+"""Builds the Steve Jobs Theater: build/SteveJobsTheater.json.
 
 Its measures come from a survey of the building, and how it looks from what was filmed
 there. README.md says what to run after this:
@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 import kit
 from kit import *
 
-OUT = Path(__file__).resolve().parent / "build/steve-jobs-theater.json"
+OUT = Path(__file__).resolve().parent / "build/SteveJobsTheater.json"
 OUT.parent.mkdir(exist_ok=True)
 FAN, HUB = (0.0, -55.9), (0.0, 24.55)
 FRONT, UP = -5.19, 9.14

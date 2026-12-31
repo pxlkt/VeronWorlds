@@ -16,8 +16,8 @@
       "format": 1,
       "file": "Penthouse.vwf",
       "image": "images/Penthouse.png",
-      "size": 5276440,
-      "sha256": "293cce46fcdd0ac463c92e564cfde3586c5869b9197570c92ac5785a2a88eae9"
+      "size": 5284334,
+      "sha256": "2b4e58bc73969ab8c58a65243114817a7c59bd75e951ad4df33d9dea6731997d"
     },
     {
       "id": "StationSquare",
@@ -43,8 +43,8 @@
       "format": 1,
       "file": "Stillwater.vwf",
       "image": "images/Stillwater.png",
-      "size": 4320770,
-      "sha256": "fbe09ff5023c7f6644935576fe06bb264ba9a019a2ce76e5f6654adf1b13f2c5"
+      "size": 4889204,
+      "sha256": "458fecc80761db7d2cfdba7876af28ae19da05451e3fa9009f4472d023c8954f"
     },
     {
       "id": "WavePool",
@@ -52,8 +52,8 @@
       "format": 1,
       "file": "WavePool.vwf",
       "image": "images/WavePool.png",
-      "size": 20386661,
-      "sha256": "1ee511dc96fd447d513939d97177b0b074a5740cfa6b7dbe185a3a8e4f4a3dd7"
+      "size": 20645431,
+      "sha256": "d19b5eff9a74c296d0379a9915d11d01ad1598ac81df7f351ed6805576fae9a2"
     }
   ]
 }

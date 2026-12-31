@@ -1,36 +1,34 @@
 # Source
 
-What the worlds here are made with. Nobody needs it to use them.
+What the worlds here are made from: all of it, so that each can be changed and built again. Nobody needs it to use them.
 
-| World | Made by |
+| World | Source |
 | --- | --- |
-| `Marquee.vwf` | [`cinema.json`](https://github.com/pxlkt/veron/blob/main/worlds/cinema.json) in Veron |
-| `Penthouse.vwf` | [`penthouse.json`](https://github.com/pxlkt/veron/blob/main/worlds/penthouse.json) in Veron |
-| `StationSquare.vwf` | [`StationSquare/`](StationSquare), which does all of it by itself |
-| `SteveJobsTheater.vwf` | `SteveJobsTheater.py`, `kit.py`, `prints.py` |
-| `Stillwater.vwf` | [`stillwater.json`](https://github.com/pxlkt/veron/blob/main/worlds/stillwater.json) in Veron |
-| `WavePool.vwf` | `WavePool.py`, `kit.py`, `prints.py` |
+| Marquee | `Marquee.json`, written by hand |
+| Penthouse | `Penthouse.json`, written by hand |
+| Station Square | [`StationSquare/`](StationSquare), which is built by itself |
+| Steve Jobs Theater | `SteveJobsTheater.py`, `kit.py`, `prints.py` |
+| Stillwater | `Stillwater.json`, written by hand, and `Stillwater.py`, `furniture.py`, `kit.py`, `sounds/` |
+| Wave Pool | `WavePool.py`, `kit.py`, `prints.py`, `sounds/` |
 
-The Marquee, Penthouse, Stillwater and the Wave Pool come with Veron. The first three are written by hand, so there is no script for them.
+- `kit.py` has the tools to shape things with, and what stands in more than one world.
+- `furniture.py` is what stands at Stillwater and in its cabin.
+- `prints.py` draws the pictures that only one world is made of, like stone and thatch.
+- `ambience.py` makes `sounds/` from recordings that are in the public domain.
 
-## Wave Pool and Steve Jobs Theater
-
-The scripts write the world, and [Veron](https://github.com/pxlkt/veron) works out its light. That needs its source, Rust and `cjpeg`, on Linux. `prints.py` runs with [uv](https://docs.astral.sh/uv/). The name on the theater's wall is made from [SF Pro](https://developer.apple.com/fonts), which `SteveJobsTheater.py` needs to be installed (and Pillow).
-
-With Veron's source in `../../veron`:
+## Building one
 
 ```sh
-./SteveJobsTheater.py
-./prints.py steve-jobs-theater ../../veron/rooms/steve-jobs-theater
-
-cd ../../veron
-theater=../VeronWorlds/source/build/steve-jobs-theater.json
-VERON_WORLD=$(realpath $theater) scripts/rooms.sh steve-jobs-theater
-sdk/vwf.py $theater rooms/steve-jobs-theater ../VeronWorlds/images/SteveJobsTheater.png ../VeronWorlds/SteveJobsTheater.vwf
+./build.sh Stillwater
 ```
 
-The Wave Pool is the same with `WavePool` and `wave-pool`. Veron comes with it, so its own copy of these scripts is in `scripts/` there.
+It writes the world, has [Veron](https://github.com/pxlkt/veron) work out its light, packs `Stillwater.vwf` and puts it in `index.json`. The light takes some minutes. `./build.sh Stillwater ../../veron 0.1` is a rough draft of it.
 
-## Afterwards
+It needs Linux and:
 
-`sdk/library.py ../VeronWorlds`, in Veron, writes `index.json` and `images/` again.
+- Veron's source in `../../veron`, or wherever the second argument says, with what it takes to build that
+- `cjpeg`, from libjpeg-turbo or mozjpeg
+- [uv](https://docs.astral.sh/uv/), for `prints.py` and `ambience.py`
+- Pillow and [SF Pro](https://developer.apple.com/fonts), for the name on the wall of the Steve Jobs Theater
+
+[Veron's docs](https://github.com/pxlkt/veron/blob/main/docs/WORLDS.md) say what is in a world's file.

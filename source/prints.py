@@ -5,15 +5,14 @@
 # ///
 """What only one world is made of. The Wave Pool has the travertine round it, its glass
 mosaic, the stone wall under the screen, the thatch of the pavilion and the sea. The
-Steve Jobs Theater has its stone, its floor and
-the leaves of the trees round it.
+Steve Jobs Theater has its stone, its floor and the leaves of the trees round it.
 
 Makes print-N.jpg in a folder, with a relief beside each as those of rooms/materials
 in Veron have, and prints.json, which says which is which. The world asks for them as
 layers:
 
-    ./prints.py wave-pool <veron>/rooms/wave-pool
-    ./prints.py steve-jobs-theater <veron>/rooms/steve-jobs-theater
+    ./prints.py WavePool <folder>
+    ./prints.py SteveJobsTheater <folder>
 """
 import json
 import pathlib
@@ -215,8 +214,8 @@ def foliage():
 
 
 WORLDS = {
-    "wave-pool": [paver, mosaic, ledge, thatch, sea],
-    "steve-jobs-theater": [limestone, terrazzo, foliage],
+    "WavePool": [paver, mosaic, ledge, thatch, sea],
+    "SteveJobsTheater": [limestone, terrazzo, foliage],
 }
 
 
