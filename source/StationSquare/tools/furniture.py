@@ -17,7 +17,7 @@ def sign(c, width, text, yaw=0, style=0, h=7):
     key = "@" + text
     signs[key] = (text, style, width / h)
     R = rot(yaw)
-    block(c + [0, 0, -0.7] @ R, [width + 1.2, h + 1.2, 1.25], ":brass", yaw)
+    block(c + [0, 0, -0.85] @ R, [width + 1.2, h + 1.2, 1.25], ":brass", yaw)
     quad(c, [width, 0, 0] @ R, [0, h, 0], key)
 
 
@@ -31,20 +31,20 @@ def row(x, y, z, count, turn=0, part=None, kind="club", space=11):
         if kind == "park":
             for j in range(5):
                 block(
-                    c + [0, 4.5, 1.29 * (j - 2)] @ R, [7.36, 0.66, 1.17], "stone", turn
+                    c + [0, 4.5, 1.29 * (j - 2)] @ R, [7.4, 0.66, 1.17], "stone", turn
                 )
             for j in range(4):
                 block(
                     c + [0, 5.72 + j * 1.48, 3 + j * 0.19] @ R,
-                    [7.36, 1.29, 0.64],
+                    [7.4, 1.29, 0.64],
                     "stone",
                     turn,
                 )
             if k != 1:
                 for u in [-2.4, 2.4]:
                     block(c + [0, 2.2, u] @ R, [0.77, 4.5, 0.81], ":iron", turn)
-                block(c + [0, 7, 3.78] @ R, [0.71, 7.7, 0.78], ":iron", turn)
-                block(c + [0, 3.84, 0] @ R, [0.75, 0.79, 7], ":iron", turn)
+                block(c + [0, 7, 3.66] @ R, [0.9, 7.7, 0.78], ":iron", turn)
+                block(c + [0, 3.84, 0] @ R, [0.55, 0.6, 7], ":iron", turn)
             continue
 
         def b(u, v, w, W, H, D, m):
@@ -59,7 +59,7 @@ def row(x, y, z, count, turn=0, part=None, kind="club", space=11):
         b(0, 4.2, -0.36, 7.64, 1.55, 6.8, seat)
         b(0, 7.5, 3.1, 8.4, 7.45, 1.26, ":walnut")
         b(0, 8, 2.48, 7.55, 5.85, 1.15, seat)
-        b(0, 10.96, 3, 8.44, 0.36, 1.57, ":brass")
+        b(0, 10.96, 3, 8.5, 0.36, 1.8, ":brass")
     seats.append(
         dict(
             chair=kind,
@@ -95,19 +95,24 @@ def sprays(c, r, mat, count):
     u = np.cross(n, green.normal(size=n.shape))
     u /= np.linalg.norm(u, axis=1)[:, None]
     v = np.cross(n, u)
-    root = c + r * 0.77 * n
-    top = c + r * (n * green.uniform(1.03, 1.35, (count, 1)) + v * 0.14)
-    side = r * green.uniform(0.11, 0.27, (count, 1)) * u
-    points = np.stack([root - side, root + side, top], axis=1)
-    flip = (norm(points) * n).sum(-1) < 0
+    # Leaves that lie over each other, each of two halves with a crease between them.
+    size = r * green.uniform(0.44, 0.74, (count, 1))
+    wide = size * green.uniform(0.24, 0.34, (count, 1))
+    root = c + r * n * green.uniform(0.86, 0.98, (count, 1))
+    top = root + size * (v * 0.9 + n * green.uniform(0.05, 0.5, (count, 1)))
+    half = (root * 0.55 + top * 0.45) + n * size * 0.1
+    points = np.stack(
+        [np.stack([root, half + wide * u, top], 1), np.stack([root, top, half - wide * u], 1)], 1
+    ).reshape(-1, 3, 3)
+    flip = (norm(points) * np.repeat(n, 2, 0)).sum(-1) < 0
     points[flip] = points[flip, ::-1]
-    add(points, np.tile([[0, 0], [1, 0], [0.5, 1]], (count, 1, 1)), mat)
+    add(points, np.tile([[0, 0], [1, 0], [0.5, 1]], (count * 2, 1, 1)), mat)
 
 
 def planter(x, y, z):
     c = np.array([x, y, z])
     post(c, [(0, 3.8), (1, 4.1), (6, 5.1), (6.6, 5.1), (6.7, 0)], ":stone")
-    post(c, [(5.65, 5.1), (6.22, 5.2)], ":brass")
+    post(c, [(5.5, 5.15), (6.1, 5.28)], ":brass")
     post(c, [(6.5, 0.85), (18, 0.64)], ":walnut", 7)
     post(c, [(6.7, 4.5), (6.9, 4.4), (7, 0)], "plinth", 16)
     for i in range(6):
@@ -126,9 +131,9 @@ def planter(x, y, z):
                 (r, 0),
             ],
             mat,
-            7,
+            12,
         )
-        sprays(o, r, mat, 83)
+        sprays(o, r, mat, 60)
     for i in range(9):
         a = i * pi * 2 / 9
         sprays(c + [cos(a) * 3, 7.45, sin(a) * 3], 1.9, "lime", 14)
@@ -179,7 +184,7 @@ def furniture():
                 5,
             )
         sign(
-            c + [0, h / 2 + 9, -0.4] @ R,
+            c + [0, h / 2 + 8.3, -0.4] @ R,
             w * 0.78,
             ["STATION  SQUARE", "CASINOPOLIS", "HOTEL  •  POOLSIDE"][i],
             a,
@@ -232,13 +237,13 @@ def furniture():
         planter(x, 0, z)
     # Light strips on the sea tunnel and maintenance route.
     for x in [448, 499, 550, 601, 652, 839, 884]:
-        block([x, 77, 1771], [5, 1, 12], "!ice")
+        block([x, 79.6, 1771], [5, 1, 12], "!ice")
         lamp([x, 74, 1771], [0.52, 0.86, 1], 3.8)
     for z in range(836, 1265, 61):
-        block([915, -188, z], [11, 1.5, 3], "!ivory")
-        lamp([915, -191, z], [1, 0.54, 0.24], 4)
+        block([915, -185.5, z], [11, 1.5, 3], "!ivory")
+        lamp([915, -191, z], [1, 0.66, 0.38], 9)
     for z in range(680, 880, 50):
-        lamp([1025, -171, z], [0.32, 0.77, 1], 4)
+        lamp([1025, -171, z], [0.45, 0.8, 1], 8)
     for c in [
         [-370, 28, 1672],
         [-310, 28, 1683],

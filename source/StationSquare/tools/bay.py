@@ -1,4 +1,5 @@
 from streets import *
+from land import land
 
 
 def casino():
@@ -25,9 +26,11 @@ def casino():
         A.fence(0, 1, 76 * s, 1, 3)
         for k in range(4):
             x = s * (10 + 19 * k)
-            A.face(x, 14, 1.3, 18, 25, "door")
+            A.face(x, 14, 0.3, 18, 25, "door")
             for j in range(4):
-                A.face(x, 53 + 27 * j, 1, 13, 24, "sash")
+                A.face(x, 53 + 27 * j, 0.3, 13, 24, "sash")
+                strip(A, x, 53 + 27 * j + 12.5, 1.2, 15, 1.3, 1.2, "stone")
+                strip(A, x, 53 + 27 * j - 12.5, 1.8, 15, 1.3, 1.8, "stone")
             A.box(x - 9, 85, 1, 3, 144, 6, "marble")
             A.box(x - 9, 101, 4, 1.25, 106, 1, "!rose")
             A.box(x - 9, 15, 3, 5, 31, 8, "ashlar")
@@ -94,10 +97,10 @@ def casino():
     for k in range(39):
         a = (k - 19) * 0.061
         post(
-            F(52 * sin(a), 25, -14 + 52 * cos(a)),
-            [(-0.79, 0), (0, 0.79), (0.79, 0)],
+            F(51.6 * sin(a), 25.5, -14 + 51.6 * cos(a)),
+            [(-0.8, 0), (-0.57, 0.57), (0, 0.8), (0.57, 0.57), (0.8, 0)],
             "!gold",
-            6,
+            10,
         )
     lamp(F(0, 22, 31), [1, 0.56, 0.09], 19)
     # The theatre's gridded tower and paired arches stand closer to the road.
@@ -112,14 +115,19 @@ def casino():
     A.box(0, 79, -43, 161, 158, 86, "brownbrick")
     A.fence(-81, 1, 81, 1, 3)
     A.fence(81, 1, 81, -87, 2)
-    for T, w in [(A, 160), (Frame([-593, 0, 1032], pi), 85)]:
+    for T, w in [(A, 160), (Frame([-593, 0, 1032.5], pi), 85)]:
         for x in np.arange(-w / 2 + 12, w / 2, 25):
-            T.face(x, 14, 1, 20, 24, "sash")
+            T.face(x, 14, 0.3, 20, 24, "sash")
+            for dx in [-10.6, 10.6]:
+                T.box(x + dx, 14, 0.9, 1.4, 24, 1.8, "stone")
             for y in range(37, 142, 27):
-                T.face(x, y + 10, 1, 21, 24, "ticketglass")
-                T.arch(x, y + 6, 2, 10, 1.6, "limestone", 14, 1.5)
-                for dx in [-9, 0, 9]:
-                    T.box(x + dx, y + 7, 2, 0.8, 20, 1, "stone")
+                T.pane(x, y + 6, 0.3, 10.2, 1.5, 9, "ticketglass")
+                T.arch(x, y + 6, 2, 10, 1.6, "limestone", 14, 1.5, 2)
+                T.box(x, y - 3.4, 1.4, 25, 1.4, 2.8, "limestone")
+                for dx, h in [(-10.8, 9), (0, 23), (10.8, 9)]:
+                    bar = (1.6, h, 2) if dx else (0.8, h, 1.2)
+                    T.box(x + dx, y - 3 + h / 2, 0.9, *bar, "stone")
+                T.box(x, y + 6, 0.85, 20, 0.8, 1.1, "stone")
         for y, h, mat in [
             (4, 7, "plinth"),
             (25, 4, "stone"),
@@ -135,6 +143,23 @@ def casino():
     F = Frame([-331, 0, 1329], -pi / 2)
     F.box(0, 91, -9, 91, 119, 23, "ivory")
     F.face(0, 61, 3, 85, 34, "ticketglass", (3, 1))
+    # The side toward the casino is a front like those next to it.
+    G = Frame([-351.5, 0, 1329], pi / 2)
+    G.face(0, 61, 0.3, 85, 34, "ticketglass")
+    for x in np.linspace(-42.5, 42.5, 6):
+        G.box(x, 61, 0.7, 1.6, 34, 1.6, "stone")
+    for y, h, d in [(33, 3, 3), (43, 1.2, 1.5), (79.5, 3, 3), (114, 1.6, 1.4)]:
+        strip(G, 0, y, d, 91, h, d, "limestone")
+    for y, h, d in [(147, 4, 3), (151, 3, 5), (153, 1.4, 6)]:
+        G.box(0, y, d / 2 - 2, 91, h, d + 4, "limestone")
+    for i in range(4):
+        x = (i - 1.5) * 22
+        for y in [97, 130]:
+            G.face(x, y, 0.3, 15, 24, "sash")
+            strip(G, x, y - 12.7, 2.2, 18, 1.4, 2.2, "cobalt")
+            strip(G, x, y + 12.5, 1.5, 18, 1.2, 1.5, "cobalt")
+            for s in [-1, 1]:
+                strip(G, x + s * 8, y, 1, 1, 24, 1, "cobalt")
     for x in [-40, -14, 14, 40]:
         F.box(x, 61, 4, 2, 37, 3, "stone")
         for s in [-1, 1]:
@@ -170,10 +195,10 @@ def atrium():
         x = -285 - 2.75 * (j + 0.5)
         h = 39 * (j + 1) / 20
         block([x, h - 3, 1739], [2.75, 6, 44], "limestone", tag=101)
-        block([x, h - 0.8, 1739], [2.83, 1.75, 30], "olive")
+        block([x, h - 0.8, 1739], [3.1, 1.75, 30], "olive")
         block([x + 1.4, h, 1739], [0.42, 0.32, 43], "wainscot")
         for z in [1725, 1753]:
-            block([x, h + 0.08, z], [2.8, 0.19, 1], ":brass")
+            block([x, h + 0.2, z], [3.5, 0.3, 1], ":brass")
     for z in [1717, 1761]:
         beam([-285, 0, z], [-340, 37, z], 2.3, "marble", 8)
         balustrade([-285, 2, z], [-340, 39, z], 14)
@@ -199,6 +224,7 @@ def atrium():
         block([x, 14, 1640], [21, 1.4, 10], "marble")
         block([x - 10, 8, 1645], [1.6, 16, 1.7], ":brass")
     wall(-298, 1640, 65, 11)
+    block([-298, 21.5, 1599.4], [67, 14.5, 4.8], "wainscot")
     for i in range(16):
         for j in range(4):
             block([-328 + i * 4, 17 + j * 3, 1601], [3.5, 2.5, 3], "mahogany")
@@ -208,7 +234,9 @@ def atrium():
         for u in [-19, 19]:
             A.box(u, 14, 0, 31, 28, 3, "night")
             for v in [-7.5, 7.5]:
-                A.box(u + v, 14, 2, 14.7, 27, 2, "slate")
+                A.box(u + v, 14, 2, 14.7, 27, 2, "silver")
+                A.box(u + v, 15, 3, 10, 20, 0.5, "turquoise")
+                A.box(u + v, 15, 3.1, 8.6, 18.6, 0.6, "silver")
             for v in [-16, 16]:
                 A.box(u + v, 14, 2, 3, 28, 5, "ochre")
                 for y in [2, 26]:
@@ -256,11 +284,15 @@ def hotel():
     for z in [1655, 1715]:
         block([-208, 15, z], [67, 31, 3], "stone")
         wall(-208, z, 67, 3)
+    for y, h, d, mat in [(5, 10, 1, "wainscot"), (10.4, 0.9, 1.5, ":brass")]:
+        for s in [-1, 1]:
+            block([-370 + 28.5 * s, y, 1556], [d, h, 88], mat)
+            block([-208, y, 1685 + 28.5 * s], [67, h, d], mat)
     block([-370, 29, 1556], [61, 2, 88], ":walnut")
     block([-207, 29, 1685], [73, 2, 60], ":walnut")
     for r in [-1, 1]:
-        block([-370 + 21 * r, 27.5, 1556], [1, 0.6, 84], "!ivory")
-        block([-207, 27.5, 1685 + 21 * r], [73, 0.6, 1], "!ivory")
+        block([-370 + 21 * r, 27.8, 1556], [1, 0.6, 84], "!ivory")
+        block([-207, 27.8, 1685 + 21 * r], [73, 0.6, 1], "!ivory")
     for x, z, a, w in [
         (-427, 1695, -pi / 2, 200),
         (-411, 1597, 0, 26),
@@ -300,13 +332,17 @@ def hotel():
         block([-332, 68, z], [188, 3, 2], ":brass")
     hotel_wing([-340, 0, 1797], 0, 368, (-65, -9))
     for s in [-1, 1]:
-        hotel_wing([-340 + s * 185, 0, 1905], s * pi / 2, 222)
+        hotel_wing([-340 + s * 185, 0, 1905], s * pi / 2, 222, None, False)
     # Outer face of the eastern wing seen from the seafront.
     hotel_wing([-136, 0, 1904], -pi / 2, 225)
     for s in [-1, 1]:
         F = Frame([-340 + 184 * s, 0, 1862], s * pi / 2)
         for j in range(3):
-            F.face(26 * j, 16, 2, 25, 23, "sash")
+            F.face(26 * j, 16, 0.3, 24, 22, "sash")
+            for y, d in [(4.4, 2), (27.6, 1.4)]:
+                strip(F, 26 * j, y, d, 26, 1.4, d, "stone")
+            for u in [-12.5, 12.5]:
+                strip(F, 26 * j + u, 16, 1.2, 1, 22, 1.2, "stone")
     for b in [
         (-523, 1791, -155, 1870),
         (-523, 1970, -155, 2019),
@@ -344,6 +380,8 @@ def hotel():
     for x in [-495, -194]:
         for z in [1848, 1932]:
             palm(x, z, 60)
+    block([-340, -9.2, 2068], [412, 16.9, 94], "sand")
+    block([-340, -9.6, 2116], [414, 17.6, 4], "stone")
     for j in range(14):
         palm(-481 + j * 24, 2055 + abs(9 - j) * 4, rng.uniform(60, 91))
     block([-340, -8, 2019], [373, 17, 6], "plinth")
@@ -367,6 +405,9 @@ def transit():
         for j, z in enumerate(range(z0 + 18, z1 - 6, 38)):
             for s in [-1, 1]:
                 block([x + s * 24, y + 31, z], [9, 2, 31], "grate")
+                for u in [-3.6, 3.6]:
+                    for v in [-13, 13]:
+                        block([x + s * 24 + u, y + 33.6, z + v], [0.4, 4, 0.4], "silver")
                 for t in [-1, 1]:
                     block([x + s * 24 + t * 4.5, y + 30, z], [0.64, 1, 32], "silver")
             if x == 1025:
@@ -374,24 +415,24 @@ def transit():
             else:
                 for s in [-1, 1]:
                     block([x + s * 9, y + 1, z], [1.2, 1.8, 37], "cement")
-            lamp([x, y + 27, z], [0.48, 0.7, 0.94], 5.5)
+            lamp([x, y + 27, z], [0.62, 0.78, 0.94], 11)
         for s in [-1, 1]:
             block([x + s * 34, y + 14, Z], [3, 47, D], "cement")
             if x == 1025 and s == 1:
                 block([x, y + 14, Z + D * s / 2], [68, 47, 3], "brick")
             for k in range(3):
                 a = [x + s * (26 + k * 2), y + 5 + k * 9, z0]
-                beam(a, [a[0], a[1], z1], 3.4 if k == 0 else 2.25, "pipe", 16)
+                beam(a, [a[0], a[1], z1], 3.4 if k == 0 else 2.25, "pipe", 12)
                 for z in range(z0 + 14, z1, 52):
                     r0 = 3.4 if k == 0 else 2.25
-                    beam([a[0], a[1], z], [a[0], a[1], z + 2.5], r0 + 0.49, "rust", 16)
+                    beam([a[0], a[1], z], [a[0], a[1], z + 2.5], r0 + 0.49, "rust", 12)
                     for t in [-0.4, 2.5]:
                         beam(
                             [a[0], a[1], z + t],
                             [a[0], a[1], z + t + 0.4],
                             r0 + 0.74,
                             "silver",
-                            16,
+                            12,
                         )
             for z in range(z0 + 4, z1, 29):
                 block([x + s * r, y + 5, z], [0.63, 10, 0.7], ":brass")
@@ -406,6 +447,7 @@ def transit():
             F.box(0, 35, 0, 64, 3, 3, ":iron")
         for z in [z1 - 2] if x == 1025 else []:
             F = Frame([x, y, z], pi if z > z1 - 3 else 0)
+            F.box(0, 15, -0.3, 29.2, 7.2, 0.5, ":iron")
             F.text(0, 15, 0, 28, 6, "SERVICE  ACCESS", 3)
             lamp(F(0, 20, 9), [1, 0.23, 0.075], 6)
 
@@ -417,18 +459,19 @@ def city():
     casino()
     hotel()
     transit()
+    land()
     furniture()
     finish()
     atrium()
     block([0, 0, 0], [16000] * 3, ":sky")
-    p, t, m, g = gather()
+    everything = gather()
     # Leave the pool basin open.
-    omit = (m == "pooltile") & (g == 100)
-    p, t, m, g = [v[~omit] for v in (p, t, m, g)]
-    return p, t, m, g
+    omit = (everything[2] == "pooltile") & (everything[3] == 100)
+    return [v[~omit] for v in everything]
 
 
 if __name__ == "__main__":
-    p, t, m, g = city()
+    p, t, m, g, n = city()
+    np.save("normals.npy", n.astype("f"))
     print("scene", len(p), len(lights), len(seats), len(signs), sorted(set(m)))
     pickle.dump((p, t, m, g, seats, solids, lights, signs), open("scene.pkl", "wb"))

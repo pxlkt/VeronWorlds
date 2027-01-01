@@ -15,8 +15,10 @@ def f32(a):
     return np.ascontiguousarray(a, "f")
 
 
-def charts(p, n, m, g):
-    # Flatten triangles along their longest edge. Tiny surfaces can share one irradiance sample.
+def charts(p, n, m, g, curved):
+    # Flatten triangles along their longest edge. A tiny one that is flat has one sample of the
+    # light. One that is curved has one at each corner, which those next to it have as well,
+    # so there is no edge between them.
     sides = np.roll(p, -1, 1) - p
     a = sides[np.arange(len(p)), np.linalg.norm(sides, axis=-1).argmax(1)]
     u = unit(a)
@@ -36,14 +38,31 @@ def charts(p, n, m, g):
     wh = np.linalg.norm(sides[pair, :2], axis=-1)
     loc[pair] = wh[:, None] * [[0, 0], [1, 0], [1, 1]]
     loc[pair + 1] = wh[:, None] * [[0, 0], [1, 1], [0, 1]]
-    unique = np.flatnonzero(root == np.arange(len(p)))
+    # Two small ones side by side, as the halves of a leaf are, can share a sample.
+    alone = np.ones(len(p), bool)
+    alone[pair] = alone[pair + 1] = False
+    c = p.mean(1)
+    near = alone[:-1] & alone[1:] & ~curved[:-1] & ~curved[1:] & (m[:-1] == m[1:])
+    near &= np.linalg.norm(c[1:] - c[:-1], axis=1) < 0.2
+    near &= (n[:-1] * n[1:]).sum(1) > 0.7
+    mates, last = [], -2
+    for i in np.flatnonzero(near):
+        if i > last + 1:
+            mates.append(i)
+            last = i
+    mates = np.array(mates)
     scale = np.where((p[:, :, 1].min(1) > 10) | (p[:, :, 2].max(1) < -83), 0.46, 1.0)
     scale[np.isin(g, [100, 101, 102, 105, 110, 111, 774])] = 1.67
     scale[np.isin(m, [":sky", ":tower", "ocean", "sand"])] = 0.004
+    scale[g == 1] = 0.06
     extent = loc.max(1)
     for factor in np.arange(4.5, 0.16, -0.06):
         span = np.minimum(340, np.rint(extent * scale[:, None] * factor)).astype(int)
-        span = np.where((span.max(1) <= 2)[:, None], 0, np.maximum(span, 1))
+        tiny = span.max(1) <= 2
+        root[mates + 1] = np.where(tiny[mates] & tiny[mates + 1], mates, mates + 1)
+        unique = np.flatnonzero(root == np.arange(len(p)))
+        span = np.where(tiny[:, None], curved[:, None], np.maximum(span, 1))
+        # With a texel around each, or what is beside it there shines into it.
         sizes = span + 3
         if np.prod(sizes[unique], axis=1).sum() > 2048**2:
             continue
@@ -62,23 +81,32 @@ def charts(p, n, m, g):
             break
     assert y + h <= 2048
     print("density", factor, y + h, len(pair), "shared charts", flush=True)
-    return f32(
-        loc / np.maximum(1e-7, extent[:, None]) * span[root, None] + xy[root, None] + 1
-    )
+    corner = xy[root]
+    uv = loc / np.maximum(1e-7, extent[:, None]) * span[root, None]
+    rects = np.c_[corner, corner + sizes[root] - 1].astype("i")
+    return f32(uv + corner[:, None] + 1), np.ascontiguousarray(rects)
 
 
 def bake(p, t, m, g):
     p = xyz(p)
     n = norm(p)
-    uv = charts(p, n, m, g)
+    round = np.load("normals.npy")
+    curved = abs(round - n[:, None]).max((1, 2)) > 0.001
+    # But not where the pieces are too small or too high up to see an edge between them.
+    long = np.linalg.norm(np.roll(p, -1, 1) - p, axis=-1).max(1)
+    short = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / long
+    near = (p[:, :, 1].min(1) < 4) & (long > 0.2) & (short > 0.08)
+    near &= ~np.isin(m, [":leaves", "lime", "laurel"])
+    curved &= near | np.isin(m, [":tangerine", ":bone"])
+    uv, rects = charts(p, n, m, g, curved)
     index = np.full((2048, 2048), -1, "i")
     bc = np.zeros((*index.shape, 3), "f")
-    lib.raster(len(uv), ptr(uv), 2048, ptr(index), ptr(bc))
+    lib.raster(len(uv), ptr(uv), ptr(rects), 2048, ptr(index), ptr(bc))
     valid = index >= 0
     f = index[valid]
     b = bc[valid]
     pos = f32(np.einsum("ij,ijk->ik", b, f32(p)[f]))
-    N = f32(n[f])
+    N = f32(unit(np.einsum("ij,ijk->ik", b, round[f])))
     load(p[~np.isin(m, [":sky", ":tower", "ocean", "sand"])])
     ls = f32(lights)
     panels = f32(

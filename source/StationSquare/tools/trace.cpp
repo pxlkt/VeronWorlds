@@ -48,17 +48,18 @@ extern "C" void cast(int count, V *from, V *dir, int *index, V *uv) {
 }
 #include <vector>
 // Conservative coverage. Closest edge supplies the texels just outside a chart.
-extern "C" void raster(int count, float *uv, int width, int *id, V *bary) {
+extern "C" void raster(int count, float *uv, int *rect, int width, int *id,
+                       V *bary) {
   std::vector<float> score(width * width, -1e8);
-  for (int i = 0; i < count; i++, uv += 6) {
+  for (int i = 0; i < count; i++, uv += 6, rect += 4) {
     float x = uv[0], y = uv[1], a = uv[2] - x, b = uv[3] - y, c = uv[4] - x,
           d = uv[5] - y, D = a * d - c * b;
     int xl = floorf(x + std::min({a, c, 0.f}) - 1),
         xr = ceilf(x + std::max({a, c, 0.f}) + 1);
     int yl = floorf(y + std::min({b, d, 0.f}) - 1),
         yr = ceilf(y + std::max({b, d, 0.f}) + 1);
-    for (int j = std::max(0, yl); j <= std::min(yr, width - 1); j++)
-      for (int k = std::max(0, xl); k <= std::min(xr, width - 1); k++) {
+    for (int j = std::max(rect[1], yl); j <= std::min(yr, rect[3]); j++)
+      for (int k = std::max(rect[0], xl); k <= std::min(xr, rect[2]); k++) {
         float dx = k - x, dy = j - y, s = 0, t = 0;
         if (fabsf(D) > 1e-6) {
           s = (dx * d - dy * c) / D;

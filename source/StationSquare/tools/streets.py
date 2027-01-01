@@ -5,10 +5,17 @@ from polish import finish
 rng = np.random.default_rng(708)
 
 
-def strip(F, x, y, z, w, h, d, m):
-    # Front, upper and lower returns, for continuous mouldings.
+def strip(F, x, y, z, w, h, d, m, ends=True, edges=True):
+    # A moulding on a wall: all of it but its back.
     F.face(x, y, z, w, h, m)
-    for s in [-1, 1]:
+    for s in [-1, 1] if ends else []:
+        quad(
+            F(x + w * 0.5 * s, y, z - d * 0.5), [0, 0, -d * s] @ F.R, [0, h, 0], m
+        )
+    for s in [-1, 1] if edges else []:
+        # Nobody gets to look down on the high ones.
+        if s > 0 and F(x, y, z)[1] > 125:
+            continue
         quad(
             F(x, y + h * 0.5 * s, z - d * 0.5), [w * s, 0, 0] @ F.R, [0, 0, -d] @ F.R, m
         )
@@ -48,6 +55,8 @@ def frontage(
             pitch - 3,
             34,
             "door" if door else "store" if shop else "windows",
+            (0.5, 0.5) if shop and not door else (1, 1),
+            (i * 7 + int(c[0])) % 4,
         )
         for s in [-1, 1]:
             B(x + s * (pitch / 2 - 1.2), 18, 1, 1.8, 36, 2.2, m)
@@ -74,12 +83,12 @@ def frontage(
                 for y in [2.6, 3.35, 4.1, 4.85, 5.6]:
                     B(x, y, 2.91, pitch * 0.54, 0.29, 0.46, "olive")
             if m == "brick":
-                F.arch(x, 29, 2, pitch * 0.39, 0.87, "stone", 16, 0.55)
+                F.arch(x, 29, 2, pitch * 0.39, 0.87, "stone", 16, 0.55, 2)
                 for j in range(11):
                     a = j * pi / 10
                     F.rod(
-                        (x, 29, 2),
-                        (x + pitch * 0.39 * cos(a), 29 + pitch * 0.216 * sin(a), 2),
+                        (x, 29, 0.6),
+                        (x + pitch * 0.39 * cos(a), 29 + pitch * 0.216 * sin(a), 0.6),
                         0.23,
                         "terracotta",
                         5,
@@ -102,16 +111,10 @@ def frontage(
             if m == "pink":
                 material = "sash"
             F.face(x, y, 0.26, width, 21, material)
-            strip(F, x, y - 10.7, 2.35, width + 2, 1.3, 2.35, trim)
-            strip(F, x, y + 11, 1.5, width + 2, 1.15, 1.5, trim)
+            strip(F, x, y - 10.7, 2.35, width + 2, 1.3, 2.35, trim, j < 5)
+            strip(F, x, y + 11, 1.5, width + 2, 1.15, 1.5, trim, j < 5)
             for s in [-1, 1]:
-                F.face(x + s * (width * 0.5 + 0.45), y, 1, 0.98, 21, trim)
-                quad(
-                    F(x + s * width * 0.5, y, 0.62),
-                    [0, 0, s * 1.26] @ F.R,
-                    [0, 21, 0],
-                    trim,
-                )
+                strip(F, x + s * (width * 0.5 + 0.45), y, 1, 0.98, 21, 1, trim, True, False)
             if m == "pink":
                 for s in (-1, 1):
                     F.face(x + s * (width * 0.5 + 2.1), y, 0.51, 2.3, 21, "marble")
@@ -133,6 +136,15 @@ def frontage(
         for x in np.linspace(-w / 2, w / 2, bays + 1):
             B(x, h / 2 + 22, 1.2, 2.4, h - 43, 3, trim)
     F.fence(-w / 2, 2, w / 2, 2, 3)
+
+
+def corner(c, a, levels, m, trim):
+    # The pilaster where two fronts meet, which their mouldings end against.
+    F = Frame(c, a)
+    top = 43 + levels * 33
+    F.box(0, top / 2, 0, 3.4, top, 3.4, m)
+    for y, h, w in [(3, 6, 5), (38.5, 7, 6.6), (top - 3, 5, 7.4), (top + 1, 3, 10)]:
+        F.box(0, y, 0, w, h, w, trim)
 
 
 def hall():
@@ -207,9 +219,6 @@ def avenue():
     for z in [649, 887]:
         for x in [222, 302]:
             block([x, 1, z], [2, 1.25, 10], "stone")
-    for z in [676, 711, 746, 841, 875]:
-        for x in [240, 285]:
-            sprays(np.array([x, 1, z]), 1.6, "lime", 28)
     floor(217, 790, 307, 816, 0.7, "paving")
     for x in [151, 377, 217, 307]:
         spans = (
@@ -225,13 +234,15 @@ def avenue():
         block([262, 0.38, z], [90 if z in [642, 898] else 225, 1.16, 2], "curb")
     for x in [153, 307]:
         for i in range(7):
-            floor(x + i * 9, 792, x + i * 9 + 5.9, 816, 0.095, "paint", 0)
+            floor(x + i * 9, 792, x + i * 9 + 5.9, 816, 0.13, "paint", 0)
     # Narrow beds at either end of the green.
     for z in (650, 890):
+        block([262.5, 0.8, z], [86, 1, 9], "plinth")
         for i in range(90):
             x = rng.uniform(220, 305)
             q = z + rng.uniform(-3, 3)
-            sprays(np.array([x, 1.8, q]), 1.6, "lime", 10)
+            sprays(np.array([x, 1.7, q]), 1.5, "lime", 14)
+            beam([x, 0.5, q], [x + 0.1, 3.2, q], 0.09, "laurel", 4, False)
             post(
                 [x, 3, q],
                 [(0, 0), (0.74, 0.65), (0.91, 0)],
@@ -260,22 +271,20 @@ def avenue():
     )
     frontage([425, 0, 641], pi / 2, 235, 7, "ivory", "olive", None, pitch=26)
     A = Frame([425, 0, 682], pi / 2)
+    # A striped canopy in an arch over the corner shop.
     for j in range(18):
-        a, b = j * pi / 18, (j + 1) * pi / 18
-        A.rod(
-            (23 * cos(a), 23 + 11 * sin(a), 8),
-            (23 * cos(b), 23 + 11 * sin(b), 8),
-            1.87,
-            "scarlet" if j % 2 else "saffron",
-            7,
-        )
-        A.rod(
-            (23 * cos(a), 23 + 11 * sin(a), 0),
-            (23 * cos(a), 23 + 11 * sin(a), 8),
-            1.96,
-            "scarlet" if j % 2 else "saffron",
-            7,
-        )
+        mat = "scarlet" if j % 2 else "saffron"
+        q = [(cos(k * pi / 18), sin(k * pi / 18)) for k in (j, j + 1)]
+        for r0, z0, r1, z1 in [(23, 0, 23, 9), (23, 9, 20.6, 9.2)]:
+            pts = [
+                A(r * u, 23 + r * 0.48 * v, z)
+                for r, z, (u, v) in [
+                    (r0, z0, q[0]), (r1, z1, q[0]), (r1, z1, q[1]), (r0, z0, q[1])
+                ]
+            ]
+            f = [[0, 1, 2], [0, 2, 3]]
+            add(np.array(pts)[f], np.array([[0, 1], [1, 1], [1, 0], [0, 0]])[f], mat)
+    A.arch(0, 23, 9.5, 22.6, 0.8, ":brass", 36, 0.48, 0.5)
     frontage(
         [425, 0, 965],
         pi / 2,
@@ -293,11 +302,13 @@ def avenue():
     floor(284, 1037, 702, 1180, 0.08, "asphalt")
     floor(647, 1125, 701, 1174, 0.59, "paving")
     floor(647, 772, 701, 1125, 0.59, "paving")
-    frontage([562, 0, 725], 0, 284, 6, "brick", "stone", ("bottle", "lemon"))
+    frontage([565.5, 0, 725], 0, 277, 6, "brick", "stone", ("bottle", "lemon"))
     frontage([701, 0, 949], pi / 2, 456, 6, "brownbrick", "stone", None, False)
-    frontage([503, 0, 878], pi, 148, 5, "redbrick", "slate", ("scarlet", "lemon"))
-    frontage([576, 0, 949], -pi / 2, 147, 5, "redbrick", "slate", None)
-    frontage([526, 0, 1028], 0, 105, 5, "redbrick", "slate")
+    frontage([502.25, 0, 878], pi, 146.5, 5, "redbrick", "slate", ("scarlet", "lemon"))
+    frontage([576, 0, 953], -pi / 2, 149, 5, "redbrick", "slate", None)
+    for z in (878, 1028):
+        corner([576, 0, z], 0, 5, "redbrick", "slate")
+    frontage([524.5, 0, 1028], 0, 102, 5, "redbrick", "slate")
     frontage([185, 0, 1015], pi, 172, 5, "brick", "bottle", None)
     frontage([375, 0, 1015], pi, 208, 5, "slate", "olive", ("lemon", "saffron"))
     frontage([314, 0, 1040], 0, 325, 5, "brownbrick", "stone", ("wine", "lemon"))
@@ -327,11 +338,17 @@ def avenue():
         pitch=30,
     )
     frontage([364, 0, 1252], pi / 2, 158, 7, "slate", "stone", None, False)
-    # Close the exposed east return of the corner shop.
-    frontage([565, 0, 1031], 0, 22, 5, "redbrick", "slate", None, False, 12, 14)
+    # Ends of blocks that one sees from the street.
+    frontage([357.4, 0, 1183], pi / 2, 20, 7, "redbrick", "stone", None, False, 10, 1)
+    frontage([435, 0, 759.1], 0, 20, 7, "ivory", "olive", None, False, 10, 1)
+    frontage([446, 0, 741.7], -pi / 2, 33.4, 7, "ivory", "olive", None, False, 16, 1)
+    frontage([428.4, 0, 893.5], pi / 2, 31, 5, "redbrick", "slate", None, False, 15, 6)
+    frontage([146, 0, 1305.1], 0, 20, 3, "goldbrick", "olive", None, False, 10, 1)
+    for x, w in [(106, 38), (415, 30)]:
+        block([x, 104, 516.5], [w, 208, 14], "civic")
     for x in [169, 283]:
         for i in range(8):
-            floor(x + i * 9, 1193, x + i * 9 + 5.6, 1219, 0.14, "paint", 0)
+            floor(x + i * 9, 1193, x + i * 9 + 5.6, 1219, 0.2, "paint", 0)
 
 
 def palm(x, z, h):
@@ -370,7 +387,7 @@ def palm(x, z, h):
                 )
 
 
-def hotel_wing(c, a, w, opening=None):
+def hotel_wing(c, a, w, opening=None, ground=True):
     # Continuous ribbon windows with pale stone piers between dark wooden sashes.
     F = Frame(c, a)
     B = F.box
@@ -399,6 +416,14 @@ def hotel_wing(c, a, w, opening=None):
         x = (lo + hi) / 2
         B(x, 18, -8, hi - lo, 36, 16, "pink")
         B(x, 2, 1, hi - lo, 4, 2, "stone")
+        k = int((hi - lo) / 32) if ground else 0
+        for i in range(k):
+            u = lo + (i + 0.5) * (hi - lo) / k
+            F.face(u, 17, 0.3, 21, 22, "sash")
+            for y, d in [(5.4, 1.9), (28.6, 1.5)]:
+                strip(F, u, y, d, 24, 1.4, d, "stone")
+            for s in [-1, 1]:
+                strip(F, u + s * 11, 17, 1.2, 1.3, 22, 1.2, "stone", True, False)
         F.fence(lo, 1, hi, 1, 3)
     for y, h, d, mat in [
         (34, 3, 11, "marble"),
@@ -420,7 +445,7 @@ def plaza():
     F.floor(0, 0.55, 94, 257, 12, "paving", 100)
     F.box(0, 0.34, 100, 257, 1.04, 2, "curb")
     for x in range(-4, 5):
-        F.floor(x * 8.7, 0.12, 143, 5.4, 81, "paint", 0)
+        F.floor(x * 8.7, 0.16, 143, 5.4, 81, "paint", 0)
     for s in [-1, 1]:
         F.box(s * 129, 0.34, 47, 2, 1.05, 107, "curb")
     # Tall office building with a recessed ground storey, across from the station.
@@ -443,9 +468,9 @@ def plaza():
     floor(130, 1301, 215, 1412, 0.13, "paving")
     # The shop wraps the end of the block. Its two returns share the corner.
     frontage(
-        [175, 0, 1368],
+        [174.06, 0, 1368.86],
         -0.74,
-        68,
+        65.44,
         3,
         "goldbrick",
         "olive",
@@ -454,9 +479,9 @@ def plaza():
         depth=20,
     )
     frontage(
-        [179, 0, 1324],
+        [178.77, 0, 1323.73],
         -2.27,
-        61,
+        60.3,
         3,
         "goldbrick",
         "olive",
@@ -464,6 +489,7 @@ def plaza():
         pitch=20,
         depth=16,
     )
+    corner([198.1, 0, 1346.7], -1.505, 3, "goldbrick", "olive")
     wall(175, 1348, 45, 19)
     floor(-174, 1716, 380, 1814, 0.66, "paving")
 
@@ -473,14 +499,10 @@ def plaza():
         block([100, y, 1812], [550, 0.81, 0.81], ":brass")
     # Ocean, sand and the headlands.
     for a, b, c, d in [
-        (-5600, 1756, 5600, 6310),
-        (-5600, 1510, 900, 1756),
-        (930, 1510, 5600, 1756),
+        (-7900, 1756, 7900, 7900),
+        (-7900, 1508, 899, 1756),
+        (931, 1508, 7900, 1756),
     ]:
         floor(a, b, c, d, -17, "ocean", 0)
     quad([150, -14.5, 1935], [580, 0, 0], [0, 0, -276], "sand")
     block([32, -9, 1811], [698, 19, 6], "plinth")
-    for j in range(13):
-        x = rng.uniform(-2300, 2200)
-        z = rng.uniform(3200, 4200)
-        post([x, -25, z], [(0, 410), (55, 267), (rng.uniform(83, 190), 0)], "laurel", 9)
