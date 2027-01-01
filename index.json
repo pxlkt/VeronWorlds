@@ -13,11 +13,11 @@
     {
       "id": "Penthouse",
       "name": "Penthouse",
-      "format": 1,
+      "format": 3,
       "file": "Penthouse.vwf",
       "image": "images/Penthouse.png",
-      "size": 5284334,
-      "sha256": "2b4e58bc73969ab8c58a65243114817a7c59bd75e951ad4df33d9dea6731997d"
+      "size": 6921076,
+      "sha256": "d8395dc0ec477ce709d35b6063bcfbc4821c3c05e529ed48329586ad6054a422"
     },
     {
       "id": "StationSquare",

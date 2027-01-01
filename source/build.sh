@@ -12,13 +12,13 @@ file=$PWD/build/$world.json baked=$veron/rooms/$world
 mkdir -p build "$baked"
 
 case $world in
-    # These are written by hand.
-    Marquee | Penthouse) cp "$world.json" build/ ;;
-    Stillwater | WavePool | SteveJobsTheater) "./$world.py" ;;
+    # This is written by hand.
+    Marquee) cp "$world.json" build/ ;;
+    Penthouse | Stillwater | WavePool | SteveJobsTheater) "./$world.py" ;;
     *) sed -n '2,7s/^# \?//p' build.sh && exit 1 ;;
 esac
 case $world in
-    WavePool | SteveJobsTheater) ./prints.py "$world" "$baked" ;;
+    Penthouse | WavePool | SteveJobsTheater) ./prints.py "$world" "$baked" ;;
 esac
 case $world in
     Stillwater) cp sounds/lake.ogg sounds/cabin.ogg "$baked" ;;
