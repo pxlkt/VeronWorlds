@@ -5,7 +5,7 @@ What the worlds here are made from: all of it, so that each can be changed and b
 | World | Source |
 | --- | --- |
 | Marquee | `Marquee.json`, written by hand |
-| Penthouse | `Penthouse.json`, written by hand |
+| Penthouse | `Penthouse.json`, written by hand, and `Penthouse.py`, which builds the city round it, `kit.py`, `prints.py` |
 | Station Square | [`StationSquare/`](StationSquare), which is built by itself |
 | Steve Jobs Theater | `SteveJobsTheater.py`, `kit.py`, `prints.py`, `sounds/` |
 | Stillwater | `Stillwater.json`, written by hand, and `Stillwater.py`, `furniture.py`, `kit.py`, `sounds/` |

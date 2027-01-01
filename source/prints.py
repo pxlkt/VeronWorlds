@@ -5,7 +5,8 @@
 # ///
 """What only one world is made of. The Wave Pool has the travertine round it, its glass
 mosaic, the stone wall under the screen, the thatch of the pavilion and the sea. The
-Steve Jobs Theater has its stone, its floor and the leaves of the trees round it.
+Steve Jobs Theater has its stone, its floor and the leaves of the trees round it. The
+Penthouse has the shadows in its city.
 
 Makes print-N.jpg in a folder, with a relief beside each as those of rooms/materials
 in Veron have, and prints.json, which says which is which. The world asks for them as
@@ -13,6 +14,7 @@ layers:
 
     ./prints.py WavePool <folder>
     ./prints.py SteveJobsTheater <folder>
+    ./prints.py Penthouse <folder>
 """
 import json
 import pathlib
@@ -213,7 +215,46 @@ def foliage():
     return 255 * np.sqrt(np.clip(tone, 0, 1))[..., None] * hue, ndimage.gaussian_filter(height, 0.8, mode="wrap"), np.full((SIZE, SIZE), 0.7)
 
 
+def city():
+    """How high over the ground the shadows in the city round the Penthouse reach, by day
+    and as the sun sets, and how high what stands round each place is on the whole:
+    TOPMOST in src/city.glsl in Veron is white. It is 1 m to a pixel, seen from above with
+    -z on top."""
+    around, ground, top = 1000, -105.0, 255.0
+    high = np.zeros((2 * around, 2 * around), np.float32)
+    built = json.loads((pathlib.Path(__file__).parent / "build/Penthouse.json").read_text())
+    for one in built["shapes"]:
+        if one["shape"] != "block" or built["materials"][one["of"]].get("kind") not in ("Tower", "City"):
+            continue
+        (x, y, z), (w, h, d) = one["at"], one["size"]
+        # What is small on a roof would only leave blots.
+        if w * d < 20:
+            continue
+        a, b, c, e = (round(v) + around for v in (x - w / 2, x + w / 2, z - d / 2, z + d / 2))
+        spot = high[max(c, 0):e, max(a, 0):b]
+        np.maximum(spot, y + h / 2 - ground, out=spot)
+    out = []
+    # SUNS in world/light.rs.
+    for x, y, z in ((-0.5, 0.62, -0.85), (-0.72, 0.17, -1.0)):
+        long = np.hypot(x, z)
+        fall, x, z = y / long, x / long, z / long
+        reach = np.zeros_like(high)
+        for k in range(1, int(high.max() / fall) + 1):
+            i, j = round(x * k), round(z * k)
+            if max(abs(i), abs(j)) >= 2 * around:
+                break
+            # What stands k meters toward the sun from each place.
+            to = tuple(slice(max(0, -n), min(2 * around, 2 * around - n)) for n in (j, i))
+            of = tuple(slice(max(0, n), min(2 * around, 2 * around + n)) for n in (j, i))
+            np.maximum(reach[to], high[of] - fall * k, out=reach[to])
+        out.append(reach)
+    out.append(ndimage.gaussian_filter(high, 13))
+    half = slice(around - SIZE // 2, around + SIZE // 2)
+    return np.dstack([a[half, half] for a in out]) / top * 255, None, None
+
+
 WORLDS = {
+    "Penthouse": [city],
     "WavePool": [paver, mosaic, ledge, thatch, sea],
     "SteveJobsTheater": [limestone, terrazzo, foliage],
 }
@@ -228,6 +269,13 @@ def slopes(height):
 
 def keep(out, at, color, height, rough):
     """What is white gives back a little less than all light."""
+    if height is None:
+        # Numbers, and not what something looks like.
+        for suffix, picture, quality in [("", color, 95), ("-relief", np.full((SIZE, SIZE, 3), 128.0), 60)]:
+            path = out / f"print-{at}{suffix}.jpg"
+            Image.fromarray(np.clip(picture + 0.5, 0, 255).astype(np.uint8)).save(path, quality=quality, subsampling=0, optimize=True)
+            print(path.name, path.stat().st_size // 1024, "KB")
+        return
     color = np.clip(color, 0, 255) * 0.93
     relief = np.dstack([slopes(height) * 0.5 + 0.5, np.broadcast_to(rough, height.shape)])
     for suffix, picture, quality in [("", color / 255, 88), ("-relief", relief, 80)]:
