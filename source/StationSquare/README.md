@@ -26,4 +26,4 @@ It takes less than a minute, works out the light by itself, and leaves `StationS
 
 With `VERON_ROOT` set to a checkout of [Veron](https://github.com/pxlkt/veron), `tools/render.sh` takes pictures of it in Veron. `tools/thumbnail.py` makes the one for the list out of those.
 
-`art/` has pictures of Veron's own materials and the sound of its pool.
+`art/` has pictures of Veron's own materials and what its three places are heard to do, which `../ambience.py` makes.

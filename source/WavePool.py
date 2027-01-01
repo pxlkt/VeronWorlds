@@ -1099,9 +1099,9 @@ for k, y in enumerate((1.0, 1.5, 2.0, 2.5)):
 wall(-20, Z1 - 0.2, 20, 60)
 wall(-3.4, Z1 - 0.5, 3.4, 60)
 for s in (-1, 1):
-    # Its open sides have planters between the posts.
-    high = planter(s * (PAVILION - 0.25), Z0 + 0.9, s * (PAVILION + 0.45), Z1 - 0.2, HIGH)
-    grow(["fern-pot", "monstera-pot", "flowering-pot", "broad-pot", "agave-pot"], min(s * (PAVILION - 0.08), s * (PAVILION + 0.28)), Z0 + 1.1, max(s * (PAVILION - 0.08), s * (PAVILION + 0.28)), Z1 - 0.4, high, 0.52, (-FAR, 0.25 - PAVILION, Z0 + 0.9, FAR) if s < 0 else (PAVILION - 0.25, FAR, Z0 + 0.9, FAR))
+    # Its open sides have planters between the posts, from where that behind the terrace ends.
+    high = planter(s * (PAVILION - 0.25), Z0 + 1.18, s * (PAVILION + 0.45), Z1 - 0.2, HIGH)
+    grow(["fern-pot", "monstera-pot", "flowering-pot", "broad-pot", "agave-pot"], min(s * (PAVILION - 0.08), s * (PAVILION + 0.28)), Z0 + 1.38, max(s * (PAVILION - 0.08), s * (PAVILION + 0.28)), Z1 - 0.4, high, 0.52, (-FAR, 0.25 - PAVILION, Z0 + 1.18, FAR) if s < 0 else (PAVILION - 0.25, FAR, Z0 + 1.18, FAR))
     wall(s * (PAVILION - 0.1), BACK + 0.2, s * 30, 60)
     # A low table before each sofa.
     put(
