@@ -4,6 +4,7 @@ from base import *
 
 
 def clock(F, x, y, z, r):
+    F.rod((x, y, z - 3), (x, y, z + 0.05), r * 1.16, ":brass", 48)
     F.arch(x, y, z, r, r * 0.15, ":brass", 48)
     for j in range(48):
         a = j * pi / 24
@@ -60,11 +61,12 @@ def column(F, x, z, y, top, r):
         post(
             c,
             [
-                (t, r * (1 - 0.07 * t / h) + 0.04),
-                (t + 0.13, r * (1 - 0.07 * t / h) + 0.04),
+                (t, r * (1 - 0.07 * (t - 4.4) / (h - 8.9)) + 0.11),
+                (t + 0.2, r * (1 - 0.07 * (t - 4.4) / (h - 8.9)) + 0.11),
             ],
             "stone",
             24,
+            False,
         )
     wall(*c[[0, 2]], 2 * r, 2 * r)
 
@@ -76,7 +78,7 @@ def terminal():
     for i in range(13):
         z = 53 - 4 * i
         B(0, i + 1, z, 152, 2 * i + 2, 4, "limestone", 101)
-        B(0, 2 * i + 1.78, z + 2, 152, 0.49, 0.54, "terracotta")
+        B(0, 2 * i + 1.8, z + 2, 152.2, 0.62, 0.54, "terracotta")
     F.floor(0, 26, -6.5, 154, 19, "terrazzo", 101)
     for s in [-1, 1]:
         B(s * 94, 71, -6, 36, 142, 88, "limestone")
@@ -187,8 +189,8 @@ def terminal():
         a = i * pi / 18
         b = a + pi / 18
         u = np.array([60 * (cos(b) - cos(a)), 36 * (sin(b) - sin(a)), 0])
-        c = F(30 * (cos(a) + cos(b)), 181 + 18 * (sin(a) + sin(b)), -67)
-        quad(c, u @ F.R, [0, 0, 96] @ F.R, "roof")
+        c = F(30 * (cos(a) + cos(b)), 181 + 18 * (sin(a) + sin(b)), -55)
+        quad(c, u @ F.R, [0, 0, 72] @ F.R, "roof")
         F.rod(
             (60 * cos(a), 181 + 36 * sin(a), -19),
             (60 * cos(b), 181 + 36 * sin(b), -19),
@@ -234,13 +236,13 @@ def terminal():
             B(x, 93.45, z, 1, 0.45, 12.9, "stone")
     for j in range(20):
         B(0, 27 + 2 * j, -18 - j * 4, 98, 2, 4, "limestone", 101)
-        B(0, 27.78 + 2 * j, -15.96 - j * 4, 98, 0.46, 0.34, "terracotta")
+        B(0, 27.8 + 2 * j, -15.96 - j * 4, 98.2, 0.62, 0.44, "terracotta")
     for j in range(7):
         for i in range(12):
             x = (i - 5.5) * 12
             B(
                 x,
-                99.24,
+                98.8,
                 46 - 9 * j,
                 11.9,
                 0.46,
@@ -277,7 +279,7 @@ def terminal():
             x = s * (62 + j * 2.62)
             B(x, 67 + j, -239, 2.62, 2 * j + 2, 52, "limestone")
             B(x, 66.5 + j, -212, 2.62, 1 + 2 * j, 3, "mahogany")
-            B(x, 68 + 2 * j, -239, 2.63, 0.32, 53, "ashlar")
+            B(x - 0.1 * s, 68 + 2 * j, -239, 2.9, 0.42, 53, "ashlar")
         F.rod((s * 61, 76, -211), (s * 127, 126, -211), 1.9, "terracotta")
         for j in range(12):
             F.rod(
@@ -296,7 +298,7 @@ def terminal():
             for q in range(-16, 17, 4):
                 B(x + q, 92, z - 1.37, 0.32, 24, 0.42, "olive")
             for q in [83, 87, 91, 95, 99, 103]:
-                B(x, q, z - 1.39, 36, 0.29, 0.44, "olive")
+                B(x, q, z - 1.45, 36, 0.29, 0.4, "olive")
             for y in (80, 92, 105, 107):
                 B(x, y, z - 3, 39, 1.3, 5, "terracotta")
             for dx in [-18, 18]:
@@ -386,12 +388,21 @@ def terminal():
             block([b, 69 - j * 2, z + 5 + s * 21], [3.9, 12, 1], "copper")
     for s in [-1, 1]:
         a = z + 5 + 21 * s
-        barrier([x - 34, a], [x - 173, a], 2)
+        barrier([x + 6, a], [x - 173, a], 3)
         beam([x - 44, 76, a], [x - 173, 10, a], 0.82, ":brass")
-        block([x - 98, 35, a], [154, 76, 2], "brick")
-        block([x - 100, 117, a], [160, 84, 3], "ashlar")
-        block([x - 100, 85, a], [160, 22, 3], "windows")
-    block([x - 93, 150, z + 5], [175, 4, 48], "copper")
+        block([x - 87, 35, a], [180, 76, 2], "brick")
+        block([x - 87, 117.5, a], [186, 83, 3], "ashlar")
+        # A row of tall windows over the steps, each in a frame of stone.
+        block([x - 87, 85, a], [186, 22, 2.4], "ashlar")
+        for h, t, d in [(74.2, 1.6, 4.4), (96, 1.6, 4)]:
+            block([x - 87, h, a], [186, t, d], "stone")
+        for i in range(8):
+            b = x - 167 + i * 22
+            quad([b, 85, a - s * 1.3], [-18 * s, 0, 0], [0, 20, 0], "windows")
+            quad([b, 85, a + s * 1.3], [18 * s, 0, 0], [0, 20, 0], "windows")
+            for u in (-9.6, 9.6):
+                block([b + u, 85, a], [1.6, 20.5, 3.6], "stone")
+    block([x - 87, 150, z + 5], [186, 4, 48], "copper")
     for t in [0.1, 0.4, 0.7, 0.95]:
         lamp([x - 44 - 128 * t, 88 - 66 * t, z + 5], [1, 0.59, 0.31], 13)
     print("west steps", x, z)

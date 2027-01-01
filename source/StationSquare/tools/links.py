@@ -8,31 +8,32 @@ def bridge_steps():
     for j in range(25):
         x = 270 + 4 * j
         block([x, 1 + j, 1606], [4, 2 * (j + 1), 34], "limestone", tag=110)
-        block([x - 1.9, 1.65 + j * 2, 1606], [0.25, 0.43, 34], ":brass")
+        block([x - 1.95, 1.65 + j * 2, 1606], [0.45, 0.43, 34.1], ":brass")
     for z in [1589, 1623]:
         for j in range(0, 25, 2):
             block([270 + 4 * j, 7 + 2 * j, z], [1, 11, 1], "silver")
         beam([268, 12, z], [368, 62, z], 0.83, "turquoise")
         barrier([268, z], [368, z], 2)
     floor(368, 1589, 415, 1623, 50, "terrazzo", 110)
+    block([391.5, 48.9, 1606], [47, 2, 34], "marble")
     post(
         [400, -17, 1606], [(0, 31), (66, 31), (66.95, 30), (66.95, 0)], "turquoise", 24
     )
     for j in range(12):
         y = j * 4
-        post([400, y, 1606], [(0, 31), (1, 32), (3, 32), (4, 31)], ":brass", 24)
+        post([400, y, 1606], [(0, 31), (1, 32), (3, 32), (4, 31)], ":brass", 24, False)
     for j in range(8):
         t = j * pi / 4
         c = [400 + 30 * cos(t), -16, 1606 + 30 * sin(t)]
         post(c, [(0, 4), (63, 4), (66, 5)], "turquoise", 10)
-    for y, m in [(47, "silver"), (47.9, "enamel"), (81, "silver"), (84, "enamel")]:
+    for y, m in [(47, "silver"), (47.9, "enamel"), (81, "silver"), (82.9, "enamel")]:
         post([400, y, 1606], [(0, 0), (0, 34), (2, 34), (2, 0)], m, 24)
     for j in range(16):
         a = (j + 0.5) * pi / 8
         A = Frame([400 + 31 * sin(a), 0, 1606 + 31 * cos(a)], -a)
         if j not in [0, 1, 10, 11, 12, 13, 14, 15]:
             A.box(0, 65, 0, 12.5, 31, 2, "silver")
-            A.face(0, 66, 1.2, 10, 24, "glass")
+            A.box(0, 66, 0.7, 10, 24, 1.3, "glass")
         A.box(0, 44, 1, 12.5, 8, 2, "cobalt")
         for k in range(12):
             t = k * pi / 6
@@ -72,7 +73,13 @@ def passage(start, end):
             F.box(s * 15, h, (d + gap) / 2, 1.7, r, d - gap, m)
         for t in np.arange(gap + 4, d, 8):
             F.box(s * 14.36, 6.6, t, 0.5, 4, 4, "cobalt")
-        quad(F(12 * s, 27.1, d / 2), [6 * s, -6, 0] @ F.R, [0, 0, d] @ F.R, "silver")
+        for k in [-1, 1]:
+            quad(
+                F(12 * s, 27.1 - 0.2 * k, d / 2), [6 * k, -6 * s * k, 0] @ F.R, [0, 0, d] @ F.R, "silver"
+            )
+        F.box(s * 15, 24, d / 2, 0.9, 0.9, d, "silver")
+        for t in [0.2, d - 0.2]:
+            F.rod((s * 15, 24.1, t), (s * 9, 30.1, t), 0.5, "silver", 6)
     for t in np.linspace(0, d, max(2, round(d / 31) + 1)):
         for s in [-1, 1]:
             F.box(s * 14.6, 16, t, 1.3, 29, 1.1, "silver")
@@ -90,7 +97,7 @@ def tower():
     block([914, 48, 1771], [28, 3.9, 31], "stone")
     block([914, 81, 1771], [30, 2, 33], "silver")
     block([914, 56, 1786], [28, 12, 1], "turquoise")
-    block([385, 65, 1771], [1, 32, 32], "silver")
+    block([384.3, 65, 1771], [1, 32, 32.6], "silver")
     for x, z, yaw in [(928, 1771, pi / 2), (757, 1612, 0)]:
         F = Frame([x, 50, z], yaw)
         F.box(0, 15, 0, 34, 31, 2, "enamel")
@@ -184,9 +191,9 @@ def tower():
             (h, r + 1, 8, "enamel"),
             (h + 8, r * 0.8, 6, "silver"),
         ]:
-            post([x, y, z], [(0, rad), (ht, rad), (ht, 0)], mat, 48)
+            post([x, y, z], [(0, rad), (ht, rad), (ht, 0)], mat, 32)
         for y in list(range(2, 46, 6)) + list(range(99, h, 7)):
-            post([x, y, z], [(0, r), (1, r + 1), (2, r + 1), (3, r)], "mahogany", 48)
+            post([x, y, z], [(0, r), (1, r + 1), (2, r + 1), (3, r)], "mahogany", 32, False)
         for i in range(10):
             a = i * pi / 5
             c = [x + r * cos(a), 96, z + r * sin(a)]
@@ -206,11 +213,11 @@ def shaft():
         start = 50 - section * 90
         for j in range(45):
             y = start - 2 * j
-            block([915, y - 2, z - 1.5], [28, 2, 3], "plinth", tag=111)
-            block([915, y - 0.94, z - 2.9], [28, 0.17, 0.22], ":brass")
+            block([915, y - 2, z - 1.5], [28, 2, 3], "shaft", tag=111)
+            block([915, y - 0.94, z - 2.95], [28, 0.2, 0.5], ":brass")
             if j % 9 == 4:
-                block([915, y + 29, z - 1.5], [13, 1, 1.2], "!ice")
-                lamp([915, y + 25, z - 1.5], [0.29, 0.7, 1], 6)
+                block([915, y + 31.2, z - 1.5], [13, 1.8, 1.4], "!ice")
+                lamp([915, y + 25, z - 1.5], [0.5, 0.78, 1], 11)
             z -= 3
         F = Frame([915, start, z + 135])
         for x in [-14, 14]:
@@ -225,18 +232,29 @@ def shaft():
                 [0, 40, 0],
                 "ashlar",
             )
+            # What is seen of it from outside, over the water.
+            quad(
+                F(x * 16 / 15, -30, -67.5),
+                [0, 90, 135] if x < 0 else [0, -90, -135],
+                [0, 40, 0],
+                "ashlar",
+            )
             block([915 + x, start - 74, z - depth / 2], [2, 38, depth], "ashlar")
-        quad(F(0, -13, -67.5), [31, 0, 0], [0, 90, 135], "plinth")
-        floor(901, z - depth, 929, z, start - 90, "grate", 111)
-        block([915, start - 58, z - depth / 2], [32, 2, depth], "plinth")
+        quad(F(0, -13, -67.5), [31, 0, 0], [0, 90, 135], "shaft")
+        quad(F(0, -10, -67.5), [32, 0, 0], [0, -90, -135], "ashlar")
+        block([915, start - 91.5, z - depth / 2], [28, 3, depth], "grate", tag=111)
+        block([915, start - 58, z - depth / 2], [32, 2, depth], "shaft")
         z -= depth
     assert z == 1305
     F = Frame([915, 50, 1755])
     F.box(0, 27, 0, 29, 7, 2, ":iron")
     F.text(0, 27, 1.1, 28, 6, "SERVICE  ACCESS", 3)
-    for z in (1304, 802):
+    # Brick all round the openings at both ends of the channel.
+    for z, top in ((1304, -189), (802, -187)):
         for s in [-1, 1]:
-            block([915 + 20 * s, -202, z], [22, 39, 2], "brick")
+            block([915 + 21.25 * s, -204, z], [24.5, 44, 2], "brick")
+        block([915, -223.2, z], [18, 5.6, 2], "brick")
+        block([915, (top - 183) / 2, z], [18, -183 - top, 2], "brick")
 
 
 def galleries():
@@ -255,32 +273,36 @@ def galleries():
         block(
             [915 + 11 * s, -203, 698 if s > 0 else 688],
             [2, 38, 208 if s > 0 else 228],
-            "plinth",
+            "shaft",
         )
         for z in range(612, 800, 21):
             block([915 + s * 9.5, -203, z], [0.6, 37, 2], ":brass")
-    block([915, -186, 688], [24, 2, 228], "plinth")
+    block([915, -186, 688], [24, 2, 228], "shaft")
     for z in range(585, 799, 35):
-        block([915, -188, z], [12, 1, 3], "!ivory")
-        lamp([915, -191, z], [1, 0.64, 0.34], 5)
+        block([915, -187.3, z], [12, 1, 3], "!ivory")
+        lamp([915, -191, z], [1, 0.72, 0.45], 13)
     for z in (573, 595):
-        block([951, -201, z], [52, 40, 2], "plinth")
+        block([951, -201, z], [52, 40, 2], "shaft")
         block(
             [1005 if z == 573 else 995, -187, z],
             [56 if z == 573 else 38, 70, 2],
-            "plinth",
+            "shaft",
         )
-    block([915, -202, 573], [20, 38, 2], "plinth")
-    block([951, -184, 584], [52, 2, 23], "plinth")
-    block([1005, -163, 584], [56, 2, 23], "plinth")
-    beam([977, -210, 575], [1033, -183, 575], 0.73, ":brass")
-    for x, y in [(944, -189), (987, -183), (1025, -165)]:
+    block([915, -202, 573], [20, 38, 2], "shaft")
+    block([951, -184, 584], [52, 2, 23], "shaft")
+    block([1005, -163, 584], [56, 2, 23], "shaft")
+    beam([977, -210, 574.6], [1033, -183, 574.6], 0.73, ":brass")
+    for x, y in [(944, -185.4), (987, -164.4), (1025, -164.4)]:
         block([x, y, 584], [2, 1, 15], "!ice")
-        lamp([x, y - 3, 584], [0.58, 0.78, 1], 12)
-    block([1040, -176, 573], [14, 38, 2], "plinth")
-    block([1047, -176, 593], [2, 38, 38], "plinth")
-    block([1013, -179, 603], [2, 42, 18], "plinth")
-    block([1030, -163, 594], [32, 3, 38], "plinth")
-    block([1003, -176, 612], [22, 38, 2], "plinth")
-    block([1052, -176, 612], [12, 38, 2], "plinth")
-    lamp([1033, -166, 602], [0.92, 0.32, 0.13], 6)
+        lamp([x, y - 3, 584], [0.68, 0.83, 1], 20)
+    block([1040, -176, 573], [14, 38, 2], "shaft")
+    block([976, -174, 584], [2, 22, 23], "shaft")
+    block([1023.5, -198, 594.5], [19, 9.8, 1], "shaft")
+    block([1047, -176, 593], [2, 38, 38], "shaft")
+    block([1013, -179, 603], [2, 42, 18], "shaft")
+    block([1030, -163, 594], [32, 3, 38], "shaft")
+    block([1003, -178, 612], [22, 42, 2], "shaft")
+    block([1052, -178, 612], [12, 42, 2], "shaft")
+    block([1030, -196.2, 612], [32, 6, 2], "shaft")
+    block([1030, -160.6, 612], [32, 7.2, 2], "shaft")
+    lamp([1033, -166, 602], [1, 0.55, 0.3], 12)
