@@ -66,7 +66,7 @@ for k, c in {
     "!rose": "ff5958",
     "!jade": "3dff89",
 }.items():
-    material(k, "metal", c, 0.78, 0.68 if k in (":brass", "copper") else 0.37, 30)
+    material(k, "metal", c, 1.05, 0.5 if k in (":brass", "copper") else 0.3, 7)
 for k, c in {
     ":leaves": "70aa60",
     "lime": "a9cb5b",
@@ -83,6 +83,7 @@ for k, c in {
     material(k, "velvet" if k == ":velvet" else "leather", c, 1.14, 0, 13)
 material(":walnut", "walnut", "864724", 0.91, 0, 24)
 material("plinth", "ashlar", "514747", 1, 0, 66)
+material("shaft", "ashlar", "a4a096", 1, 0, 66)
 material("ashlar", "ashlar", "ecdcc2", 1, 0, 73)
 material("brick", "brick", "bc6446", 1, 0, 37)
 material("paving", "paving", "c1b8a3", 1, 0, 42)
@@ -124,9 +125,9 @@ for k, c in {
         k,
         "metal" if k in ["silver", "enamel", "turquoise"] else "plaster",
         c,
-        0.81,
-        0.48 if k == "silver" else 0,
-        32,
+        1.15 if k in ["silver", "enamel", "turquoise"] else 0.81,
+        0.25 if k == "silver" else 0,
+        7 if k in ["silver", "enamel", "turquoise"] else 32,
     )
 for k, c in {
     "civic": "963b33",
@@ -161,7 +162,7 @@ material("rust", "metal", "b56841", 1, 0.41, 18)
 def street_glass():
     # Sash frames and inset timber doors. The display glazing carries a soft
     # reflection of the facing street, plus reflections from the upper sky.
-    for i in [12, 13, 16]:
+    for i in [12, 13]:
         y, x = np.mgrid[:1024, :1024].astype("f")
         q = x + 13 * np.sin(y / 256 + x / 101)
         shade = np.maximum(0, 1 - y / 903)
@@ -170,14 +171,9 @@ def street_glass():
         windows = (q % 105 < 56) & ((y - skyline) % 129 < 81)
         light = np.where(sky, 1, np.where(windows, 0.18, 0.37)) * shade
         a = light[:, :, None] * [110, 154, 201] + [20, 26, 33]
-        if i == 16:
-            a += cv2.GaussianBlur(facade(True).astype(float), (23, 23), 7) * 0.28
-            a += light[:, :, None] * [39, 47, 55]
-            a += np.clip(1 - abs(y - 741) / 123, 0, 1)[:, :, None] * [18, 24, 30]
-        else:
-            slats = np.cos(x / 14) * 0.12 + 0.7
-            drape = np.minimum(x % 512, 512 - x % 512) < (71 + 42 * np.cos(y / 178))
-            a += (slats * drape * ((y > 230) & (i == 12)))[:, :, None] * [94, 80, 64]
+        slats = np.cos(x / 14) * 0.12 + 0.7
+        drape = np.minimum(x % 512, 512 - x % 512) < (71 + 42 * np.cos(y / 178))
+        a += (slats * drape * ((y > 230) & (i == 12)))[:, :, None] * [94, 80, 64]
         im = Image.fromarray(a.clip(0, 255).astype("uint8"))
         d = ImageDraw.Draw(im)
         metal = (
@@ -210,14 +206,122 @@ def street_glass():
                     frame(x + 40, y, 431, h, 30)
                 for j in [0, 1]:
                     frame(x + 65 + 195 * j, 731, 180, 195, 17)
-        if i == 16:
-            frame(0, 0, 1023, 1023, 24)
-            frame(0, 0, 1023, 183, 16)
-            d.line((0, 882, 1024, 882), "#211d15", 21)
-            for x in range(64, 1024, 127):
-                d.line([x, 0, x, 181], "#797461", 9)
         a = np.array(im)
         save(i, a, a.mean(-1) * 0.25, 0.34 if i != 13 else 0.61)
+
+
+def displays():
+    """Four shop windows: a tailor's, a baker's, a bookshop and one for gifts."""
+    shop = np.random.default_rng(77)
+    im = Image.new("RGB", (2048, 2048))
+    d = ImageDraw.Draw(im)
+    bright = ["#c8553d", "#e0a458", "#4f8a8b", "#f2e3c6", "#7a4b8c", "#2f5d8a", "#8ab17d", "#d98aa0"]
+    pick = lambda c: c[int(shop.integers(len(c)))]
+    for k in range(4):
+        x0, y0 = k % 2 * 1024, k // 2 * 1024
+        top, low = [("#e9c795", "#a8743f"), ("#f3d9a4", "#b98047"), ("#c9b58c", "#6f5334"), ("#d6d3b4", "#7c8a74")][k]
+        top, low = np.array(bytes_to_rgb(top[1:])), np.array(bytes_to_rgb(low[1:]))
+        for y in range(1024):
+            d.line((x0, y0 + y, x0 + 1023, y0 + y), tuple((top + (low - top) * y / 1023).astype(int)))
+
+        def box(x, y, u, v, c, line=None):
+            d.rectangle((x0 + x, y0 + y, x0 + u, y0 + v), c, line, 3)
+
+        def oval(x, y, u, v, c):
+            d.ellipse((x0 + x, y0 + y, x0 + u, y0 + v), c)
+
+        def shape(points, c):
+            d.polygon([(x0 + x, y0 + y) for x, y in points], c)
+
+        # Side walls give it depth, and a low stage is what the goods stand on.
+        shape([(0, 0), (110, 120), (110, 800), (0, 900)], "#7d5636")
+        shape([(1024, 0), (914, 120), (914, 800), (1024, 900)], "#7d5636")
+        shape([(110, 770), (914, 770), (1024, 900), (0, 900)], "#9c6b3f")
+        box(0, 842, 1023, 1023, "#51321d")
+        if k == 0:
+            box(140, 300, 884, 312, "#5b3a22")
+            for i in range(13):
+                x, w, h = 160 + i * 54, int(shop.integers(38, 50)), int(shop.integers(190, 270))
+                c = pick(bright)
+                shape([(x + 4, 322), (x + w - 4, 322), (x + w, 322 + h), (x, 322 + h)], c)
+                d.line((x0 + x + w / 2, y0 + 326, x0 + x + w / 2, y0 + 316 + h), "#201810", 2)
+            for x, c, e in [(270, "#2f5d8a", "#f2e3c6"), (520, "#b23a48", "#2b2b2b"), (760, "#4f8a8b", "#e0a458")]:
+                box(x - 6, 720, x + 6, 838, "#2e2118")
+                oval(x - 52, 826, x + 52, 850, "#2e2118")
+                oval(x - 30, 372, x + 30, 446, "#e8cfae")
+                box(x - 12, 436, x + 12, 470, "#e8cfae")
+                shape([(x - 86, 486), (x - 30, 456), (x + 30, 456), (x + 86, 486), (x + 72, 590), (x + 92, 760), (x - 92, 760), (x - 72, 590)], c)
+                shape([(x - 26, 456), (x + 26, 456), (x, 560)], e)
+                box(x - 72, 586, x + 72, 602, e)
+        if k == 1:
+            for y in (390, 530, 670):
+                box(120, y, 904, y + 16, "#5b3a22")
+                x = 140
+                while x < 850:
+                    w = int(shop.integers(60, 105))
+                    c = pick(["#c98a45", "#b87333", "#dba35c", "#e8c48a", "#a9652b"])
+                    oval(x, y - w * 0.72, x + w, y + w * 0.25, c)
+                    for j in (0.3, 0.5, 0.7):
+                        d.line((x0 + x + w * j, y0 + y - w * 0.56, x0 + x + w * (j - 0.1), y0 + y - w * 0.25), "#f4dcae", 4)
+                    box(x - 4, y, x + w + 4, y + 16, "#5b3a22")
+                    x += w + 14
+            for x, tiers in [(250, 3), (520, 4), (780, 3)]:
+                oval(x - 110, 812, x + 110, 846, "#efe6d2")
+                for j in range(tiers):
+                    r = 92 - j * 22
+                    box(x - r, 778 - j * 44, x + r, 824 - j * 44, pick(["#f6e7d8", "#e9a6ae", "#7c4a2d", "#f2cf87"]))
+                    for q in range(-r, r, 18):
+                        oval(x + q, 770 - j * 44, x + q + 18, 790 - j * 44, "#fff6ea")
+                oval(x - 12, 752 - (tiers - 1) * 44, x + 12, 778 - (tiers - 1) * 44, "#b3202c")
+        if k == 2:
+            for y in range(330, 760, 108):
+                box(112, y, 912, y + 14, "#40291a")
+                x = 122
+                while x < 890:
+                    w, h = int(shop.integers(14, 34)), int(shop.integers(62, 92))
+                    c = pick(bright + ["#37474f", "#6d2e46", "#3c6e47"])
+                    box(x, y - h, min(x + w, 908), y - 1, c, "#2c1e14")
+                    if w > 20:
+                        box(x + 5, y - h + 12, x + w - 5, y - h + 18, "#ecd9a8")
+                    x += w + 1
+            for x, c in [(190, "#b23a48"), (390, "#2f5d8a"), (610, "#3c6e47"), (810, "#e0a458")]:
+                shape([(x - 62, 700), (x + 62, 700), (x + 74, 836), (x - 74, 836)], c)
+                box(x - 42, 726, x + 42, 744, "#f2e3c6")
+                oval(x - 26, 756, x + 26, 808, "#f2e3c6")
+        if k == 3:
+            for y in (400, 560):
+                box(130, y, 894, y + 14, "#5d6b57")
+            for y in (400, 560, 832):
+                x = 150 if y < 800 else 110
+                while x < 840:
+                    w, h, c = int(shop.integers(46, 84)), int(shop.integers(60, 118)), pick(bright)
+                    if shop.random() < 0.5:
+                        oval(x, y - h * 0.8, x + w, y, c)
+                        box(x + w * 0.36, y - h, x + w * 0.64, y - h * 0.7, c)
+                        oval(x + w * 0.16, y - h * 0.68, x + w * 0.38, y - h * 0.4, "#fff3dd")
+                    else:
+                        box(x, y - h * 0.8, x + w, y - 1, c)
+                        box(x + w * 0.42, y - h * 0.8, x + w * 0.58, y - 1, "#fff3dd")
+                        box(x, y - h * 0.5, x + w, y - h * 0.38, "#fff3dd")
+                    x += w + 16
+        for x in (256, 512, 768):
+            d.line((x0 + x, y0, x0 + x, y0 + 232), "#2e2118", 5)
+            shape([(x - 20, 226), (x + 20, 226), (x + 58, 268), (x - 58, 268)], "#2f4a46")
+            oval(x - 34, 256, x + 34, 286, "#fff7dc")
+    a = np.asarray(im.resize((1024, 1024), Image.Resampling.LANCZOS)).astype("f")
+    y, x = np.mgrid[:1024, :1024].astype("f")
+    u, v = x % 512 / 512, y % 512 / 512
+    # Lamps light the goods. The glass has the sky in it, and a streak of the street.
+    a *= (0.5 + 0.58 * np.exp(-(((v - 0.42) / 0.33) ** 2)))[:, :, None]
+    a += cv2.GaussianBlur(np.maximum(a - 200, 0), (0, 0), 15) * 0.7
+    streak = np.clip(1 - abs((u + v * 0.6 - 0.86) / 0.11), 0, 1) + 0.6 * np.clip(
+        1 - abs((u + v * 0.6 - 1.1) / 0.04), 0, 1
+    )
+    a += (0.16 * streak + 0.3 * np.clip(0.34 - v, 0, 1))[:, :, None] * [150, 185, 215]
+    edge = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)) * 512
+    a *= np.clip(edge / 26, 0.25, 1)[:, :, None]
+    a[edge < 7] = [34, 26, 19]
+    save(16, a, np.where(edge < 7, 40, 0), 0.34)
 
 
 def lettering():
@@ -412,6 +516,7 @@ def apartment():
 
 def patterns():
     street_glass()
+    displays()
     canopy()
     apartment()
     rng = np.random.default_rng(723)

@@ -25,17 +25,17 @@
       "format": 1,
       "file": "StationSquare.vwf",
       "image": "images/StationSquare.png",
-      "size": 22159389,
-      "sha256": "eccac1e14420738550611f04721a3f4a9e13fe64778cd951388051eea45f3f87"
+      "size": 24912685,
+      "sha256": "155ac414e498036a78c3639ec011dbdd8714d08f44b83b6b9d9a9bac34437d55"
     },
     {
       "id": "SteveJobsTheater",
       "name": "Steve Jobs Theater",
-      "format": 1,
+      "format": 2,
       "file": "SteveJobsTheater.vwf",
       "image": "images/SteveJobsTheater.png",
-      "size": 9057258,
-      "sha256": "89e01e2fd417a5f69a754d539dd69ed9e22f065bdf9a272a9fd6c0885c29a7f7"
+      "size": 13916456,
+      "sha256": "39298cb0f50792c27cd76abef74c4bfcfa6ce0e7db9dcb31ca4756ffeba3cfd7"
     },
     {
       "id": "Stillwater",
@@ -52,8 +52,8 @@
       "format": 1,
       "file": "WavePool.vwf",
       "image": "images/WavePool.png",
-      "size": 20645431,
-      "sha256": "d19b5eff9a74c296d0379a9915d11d01ad1598ac81df7f351ed6805576fae9a2"
+      "size": 20789603,
+      "sha256": "2bce9d39737e9a472017bc5f60a78bbf5e6e090651f4869d6a22eef2312aee40"
     }
   ]
 }

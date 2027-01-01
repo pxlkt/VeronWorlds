@@ -23,6 +23,7 @@ esac
 case $world in
     Stillwater) cp sounds/lake.ogg sounds/cabin.ogg "$baked" ;;
     WavePool) cp sounds/pool.ogg "$baked" ;;
+    SteveJobsTheater) cp sounds/hall.ogg sounds/theater.ogg "$baked" ;;
 esac
 
 VERON_WORLD=$file "$veron/scripts/rooms.sh" "$world" "$share"

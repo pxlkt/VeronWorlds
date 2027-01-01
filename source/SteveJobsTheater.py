@@ -110,17 +110,18 @@ def dot_lamp(of, p, wide, down=True, frame="black", deep=0.0):
 
 # ---- What it is made of ----
 
-LEATHER = [0.235, 0.088, 0.052]
+# A light brown, as it came from Poltrona Frau.
+LEATHER = [0.570, 0.255, 0.100]
 materials = {
     **{k: kit.materials[k] for k in ("black", "steel", "leaf", "leaf-light", "leaf-dark", "lantern", "cream")},
     # The theater.
-    "leather": dict(layer="Leather", tint=LEATHER, tile=0.9, rough=1.05, sheen=0.05),
-    "leather-far": dict(layer="Leather", tint=LEATHER, tile=0.9, rough=1.05, sheen=0.05, fine=0.55),
-    "leather-lit": dict(layer="Leather", tint=[0.33, 0.13, 0.066], tile=1.2, rough=1.1),
-    "stitch": plain([0.120, 0.040, 0.024]),
+    "leather": dict(layer="Leather", tint=LEATHER, tile=0.24, rough=1.05, sheen=0.05),
+    "leather-far": dict(layer="Leather", tint=LEATHER, tile=0.24, rough=1.05, sheen=0.05, fine=0.55),
+    "leather-lit": dict(layer="Leather", tint=[0.58, 0.265, 0.108], tile=0.3, rough=1.1),
+    "stitch": plain([0.200, 0.080, 0.030]),
     "plinth": dict(kind="Dull", tint=[0.018, 0.016, 0.015], tile=0.8, fine=0.5),
-    "oak": wood([0.60, 0.43, 0.26], tile=1.5, rough=0.85),
-    "oak-riser": wood([0.42, 0.285, 0.165], tile=1.5, dull=True, fine=0.6),
+    "oak": wood([0.98, 0.79, 0.54], tile=1.5, rough=0.85),
+    "oak-riser": wood([0.80, 0.62, 0.41], tile=1.5, dull=True, fine=0.6),
     "rib": wood([0.52, 0.335, 0.205], tile=1.9, dull=True, fine=0.55),
     "rib-back": wood([0.105, 0.062, 0.036], tile=1.9, dull=True, fine=0.4),
     "rib-plain": wood([0.60, 0.405, 0.255], tile=1.9, dull=True, fine=0.6),
@@ -138,7 +139,7 @@ materials = {
     # The same under the lamps of the hall, which would have it all white.
     "hall-floor": print_(1, 0.108, tile=2.2, grain="Floor", rough=1.0),
     "stone-step": print_(1, 0.145, tile=2.2, grain="Floor", rough=1.6),
-    "terrace": print_(1, 0.110, tile=2.2, grain="Floor", rough=3.0, kind="Dull", fine=0.3),
+    "terrace": print_(1, [0.112, 0.105, 0.094], tile=2.2, grain="Floor", rough=3.0, kind="Dull", fine=0.3),
     "joint": plain([0.36, 0.35, 0.33]),
     "joint-pale": plain([0.60, 0.585, 0.55]),
     "ceiling": plain([0.90, 0.89, 0.87]),
@@ -155,6 +156,8 @@ materials = {
     "cab-floor": glow("Guide", [0.60, 0.59, 0.56], 1.0),
     "cab-light": glow("Guide", [0.70, 0.70, 0.70], 1.0),
     "pane-edge": plain([0.22, 0.36, 0.33], False, rough=0.4),
+    # Glass: what Veron draws last, over what is behind it.
+    "pane": dict(kind="Glass", tint=[0.50, 0.61, 0.59]),
     # Light. Lamps go down with the film, and guides stay.
     "down": glow("Lamp", [1, 0.90, 0.76], 34.0),
     "spot": glow("Lamp", [1, 0.93, 0.84], 60.0),
@@ -168,15 +171,22 @@ materials = {
     "step": glow("Guide", [1, 0.72, 0.42], 1.6),
     "exit": glow("Guide", [0.12, 0.75, 0.30], 0.7),
     # Outside.
-    "meadow": dict(kind="Dull", layer="Teddy", tint=[0.360, 0.270, 0.115], tile=1.7, fine=0.16),
+    "mulch": dict(kind="Dull", layer="Teddy", tint=[0.105, 0.068, 0.043], tile=1.1, fine=0.2),
+    "meadow": dict(kind="Dull", layer="Teddy", tint=[0.270, 0.230, 0.098], tile=1.7, fine=0.16),
     "lawn": dict(kind="Dull", layer="Teddy", tint=[0.130, 0.190, 0.048], tile=2.0, fine=0.12),
     "straw": dict(kind="Dull", tint=[0.52, 0.40, 0.17], tile=0.5, fine=0.16, thin=True),
     "straw-b": dict(kind="Dull", tint=[0.36, 0.33, 0.11], tile=0.5, fine=0.16, thin=True),
-    "crown": print_(2, [0.047, 0.072, 0.021], tile=2.4, kind="Dull", fine=0.7),
-    "crown-b": print_(2, [0.068, 0.090, 0.027], tile=2.4, kind="Dull", fine=0.7),
+    "sage": dict(kind="Dull", tint=[0.290, 0.320, 0.180], tile=0.5, fine=0.2, thin=True),
+    "toyon": dict(kind="Dull", tint=[0.140, 0.190, 0.065], tile=0.5, fine=0.2, thin=True),
+    # Light comes through them, or they would be black from below.
+    "crown": print_(2, [0.078, 0.108, 0.034], tile=2.4, kind="Dull", fine=0.5, thin=True),
+    "crown-b": print_(2, [0.125, 0.128, 0.040], tile=2.4, kind="Dull", fine=0.5, thin=True),
+    "crown-leaf": dict(kind="Dull", tint=[0.200, 0.235, 0.072], tile=0.5, fine=0.25, thin=True),
+    "needles": print_(2, [0.026, 0.043, 0.020], tile=3.2, kind="Dull", fine=0.4),
+    "bench-wood": wood([0.50, 0.27, 0.13], tile=1.2, rough=1.2, fine=0.4),
     "bark": dict(kind="Dull", layer="Concrete", tint=[0.20, 0.155, 0.115], tile=0.6, fine=0.2),
     "wood": print_(2, [0.034, 0.055, 0.021], tile=5.0, kind="Dull", fine=0.4),
-    "hill": plain([0.090, 0.125, 0.130], fine=0.05),
+    "hill": plain([0.215, 0.180, 0.155], fine=0.05),
     "fin": plain([0.80, 0.80, 0.78], fine=0.12),
     "far-glass": plain([0.050, 0.072, 0.082], False, rough=0.3, fine=0.12),
 }
@@ -198,41 +208,34 @@ PLACE = 0.617
 
 def bench_line(d0=0.0):
     """The side of a bench: outward from its row, and up."""
-    return [(-0.27, 0.10), (-0.305, 0.13), (-0.310, 0.36), (-0.300, 0.425), (-0.265, 0.452), (-0.18, 0.462), (0.00, 0.445), (0.115, 0.428), (0.150, 0.440)]
+    return [(-0.285, 0.05), (-0.308, 0.07), (-0.310, 0.34), (-0.304, 0.405), (-0.278, 0.440), (-0.20, 0.456), (0.00, 0.445), (0.115, 0.430), (0.150, 0.440)]
 
 
 def back_line():
-    return [(0.150, 0.415), (0.165, 0.47), (0.195, 0.62), (0.232, 0.80), (0.250, 0.868), (0.275, 0.892), (0.310, 0.894), (0.342, 0.880), (0.352, 0.85), (0.345, 0.60), (0.345, 0.10)]
+    return [(0.150, 0.415), (0.160, 0.47), (0.180, 0.62), (0.203, 0.765), (0.218, 0.826), (0.243, 0.868), (0.278, 0.890), (0.312, 0.893), (0.342, 0.876), (0.360, 0.842), (0.366, 0.79), (0.362, 0.60), (0.358, 0.05)]
 
 
 def chair():
     """One place of a bench, as it is seen from near: the seat and the back are stuffed,
-    each has a seam to both sides, and a flap in the top of the back hides a plug."""
+    and have a seam to both sides."""
     out, half, n = [], PLACE / 2, 10
     share = [-1, -0.985, -0.955, -0.80, -0.4, 0, 0.4, 0.80, 0.955, 0.985, 1]
     # In at its seams.
-    tuck = [0.016, 0.006, 0.001, 0, 0, 0, 0, 0, 0.001, 0.006, 0.016]
+    tuck = [0.008, 0.002, 0, 0, 0, 0, 0, 0, 0, 0.002, 0.008]
     seat, rest = bench_line(), back_line()
     for line, middle in ((seat, (-0.06, 0.25)), (rest, (0.26, 0.5))):
         rows = []
         for d, y in line:
             way = unit([d - middle[0], y - middle[1], 0])
-            swell = 0.010 if line is seat and y > 0.43 else 0.007 if line is rest and d < 0.24 and 0.5 < y else 0
+            swell = 0.008 if line is seat and y > 0.43 else 0.005 if line is rest and d < 0.24 and 0.5 < y else 0
             row = []
             for s, t in zip(share, tuck):
                 by = swell * (1 - s * s) - t
                 row.append([half * s, y + way[1] * by, d + way[0] * by])
             rows.append(row)
         out.append(faced(cloth("leather", rows), [0, middle[1], middle[0]], 3 if line is seat else 2))
-    # A line of stitches across the front of the seat and under the top of the back.
-    out += [
-        pipe("stitch", [[-half + 0.012, 0.392, -0.309], [half - 0.012, 0.392, -0.309]], 0.0032, 4),
-        pipe("stitch", [[-half + 0.012, 0.795, 0.2275], [half - 0.012, 0.795, 0.2275]], 0.0032, 4),
-        # What it stands on.
-        *sides("plinth", [0, 0.055, 0.02], [PLACE, 0.11, 0.50], "zZ"),
-        block("iron", [0, 0.897, 0.300], [0.105, 0.008, 0.044], 0.003),
-        block("steel", [0, 0.9015, 0.300], [0.030, 0.004, 0.012], 0.0),
-    ]
+    # What it stands on.
+    out += sides("plinth", [0, 0.03, 0.02], [PLACE, 0.06, 0.52], "zZ")
     return out
 
 
@@ -247,13 +250,21 @@ def faced(c, inside, j):
 
 
 def bench_end():
-    """What a bench ends with: an arm as wide as a hand, and the end of its back."""
+    """What a bench ends with: an arm as wide as a hand, and its back, which goes on
+    behind that as it is."""
+    line = back_line()
+    half, top = 0.060, 7
+    before, behind = line[: top + 1], line[top:][::-1]
+    # As many places along its back as along its front.
+    behind = [behind[0]] + [[mix(p, q, 0.5) for p, q in zip(behind[0], behind[1])]] + behind[1:] + [behind[-1]] * (len(before) - len(behind) - 1)
+    caps = [cloth("leather", [[[s * half, y, d] for d, y in before], [[s * half, y, d] for d, y in behind]], [s, 0, 0]) for s in (-1, 1)]
     return [
-        block("leather", [0, 0.350, -0.050], [0.120, 0.500, 0.530], 0.016),
-        block("leather", [0, 0.497, 0.272], [0.120, 0.794, 0.158], 0.016),
-        *sides("plinth", [0, 0.055, 0.02], [0.10, 0.11, 0.48], "xXzZ"),
+        block("leather", [0, 0.325, -0.070], [0.120, 0.550, 0.480], 0.022),
+        faced(cloth("leather", [[[s * half, y, d] for s in (-1, 0, 1)] for d, y in line]), [0, 0.5, 0.26], 2),
+        *caps,
+        *sides("plinth", [0, 0.03, 0.02], [0.10, 0.06, 0.48], "xXzZ"),
         # Which row it is.
-        *sides("steel", [0, 0.480, -0.316], [0.040, 0.022, 0.002], "z"),
+        *sides("steel", [0, 0.480, -0.311], [0.040, 0.022, 0.002], "z"),
     ]
 
 
@@ -277,21 +288,22 @@ def bench(of, far, y, a0, a1, taken=()):
         to = k + 1
         while to < many and to % 3 and to not in taken:
             to += 1
-        b0, b1 = a0 + step * k + 0.004 / far, a0 + step * to - 0.004 / far
+        b0, b1 = a0 + step * k + 0.0025 / far, a0 + step * to - 0.0025 / far
         n = to - k
         out += [
             swept(of, FAN, [(far + d, y + h) for d, h in line], b0, b1, n, (-1, 0)),
             swept(of, FAN, [(far + d, y + h) for d, h in rest], b0, b1, n, (-1, 0)),
         ]
-        # The flap over the plugs, one for every three.
-        p = at(FAN, far + 0.300, (b0 + b1) / 2, y + 0.896)
-        out.append(thing("flap", p, -(b0 + b1) / 2))
+        # The flap over the plugs, in the seam of every three.
+        if k % 3 == 0 and k:
+            p = at(FAN, far + 0.300, a0 + step * k, y + 0.892)
+            out.append(thing("flap", p, -a0 - step * k))
         k = to
     out += [
-        drum("plinth", FAN, far - 0.23, y, y + 0.11, a0, a1, max(2, many // 3), -1),
-        drum("plinth", FAN, far + 0.27, y, y + 0.11, a0, a1, max(2, many // 3), 1),
+        drum("plinth", FAN, far - 0.25, y, y + 0.06, a0, a1, max(2, many // 3), -1),
+        drum("plinth", FAN, far + 0.30, y, y + 0.06, a0, a1, max(2, many // 3), 1),
         # What shows between two of them.
-        swept("stitch", FAN, [(far - 0.285, y + 0.13), (far - 0.28, y + 0.41), (far - 0.18, y + 0.435), (far + 0.13, y + 0.40), (far + 0.200, y + 0.46), (far + 0.265, y + 0.80), (far + 0.290, y + 0.872), (far + 0.325, y + 0.855), (far + 0.325, y + 0.12)], a0, a1, many, (-1, 0)),
+        swept("stitch", FAN, [(far - 0.300, y + 0.07), (far - 0.299, y + 0.40), (far - 0.20, y + 0.446), (far + 0.13, y + 0.415), (far + 0.175, y + 0.47), (far + 0.195, y + 0.62), (far + 0.226, y + 0.81), (far + 0.255, y + 0.862), (far + 0.300, y + 0.882), (far + 0.335, y + 0.866), (far + 0.355, y + 0.80), (far + 0.350, y + 0.07)], a0, a1, many, (-1, 0)),
     ]
     for a, s in ((a0, -1), (a1, 1)):
         b = a + s * 0.062 / far
@@ -299,7 +311,7 @@ def bench(of, far, y, a0, a1, taken=()):
     return out, [a0 + step * (k + 0.5) for k in range(many)]
 
 
-things["flap"] = [block("iron", [0, 0, 0], [0.105, 0.008, 0.044])]
+things["flap"] = [block("stitch", [0, 0, 0], [0.122, 0.006, 0.060]), block("leather", [0, 0.003, 0], [0.112, 0.008, 0.050], 0.003)]
 
 SITS = {k: chr(ord("A") + i) for i, k in enumerate((3, 5, 7, 9, 11, 13, 15, 17))}
 for k, (far, y) in enumerate(zip(ROWS, LEVEL)):
@@ -399,7 +411,8 @@ for s in (-1, 1):
     # The wings, which nobody is meant to see into.
     edge = at(FAN, PANELS[0][0] - 1.7, s * WALL_AT)
     put(sheet("night", [s * 12.4, CEILING, Z], [s * 12.4, CEILING, edge[2]], [s * 12.4, FRONT, Z], [-s, 0, 0]))
-    put(sheet("night", [s * 12.4, CEILING, edge[2]], [edge[0], CEILING, edge[2]], [s * 12.4, FRONT, edge[2]], [0, 0, -1]))
+    for way in (-1, 1):
+        put(sheet("night", [s * 12.4, CEILING, edge[2]], [edge[0], CEILING, edge[2]], [s * 12.4, FRONT, edge[2]], [0, 0, way]))
     put(sheet("night", [s * 8.0, FRONT + 0.001, -42.4], [s * 12.4, FRONT + 0.001, -42.4], [s * 8.0, FRONT + 0.001, edge[2]], [0, 1, 0]))
 # Nobody gets behind the screen.
 walls = [[[-12.9, Z - 0.6], [12.9, Z + 0.32]]]
@@ -580,7 +593,7 @@ HALL, DISC, LOW, TOP = 20.5, 14.28, 6.6, 8.55
 MOUTH = math.pi - math.asin(8.7 / HALL)
 Z0, Z1 = FAN[1] + BACK * math.cos(GATE), HUB[1] + HALL * math.cos(MOUTH)
 OVERHEAD = 3.48
-put(floor("stone-floor", -8.75, -11.2, 8.75, Z1 + 0.02, 0.0005))
+put(floor("stone-floor", -8.75, -11.2, 8.75, Z1 + 0.02, 0.004))
 for s in (-1, 1):
     x = s * 8.7
     put(cloth("stone", [[[x, OVERHEAD, Z0 + 3.2], [x, OVERHEAD, Z1]], [[x, 0, Z0 + 3.2], [x, 0, Z1]]], [-s, 0, 0]))
@@ -881,6 +894,7 @@ things["cab"] = [
     *ring_block("cab-steel", O, 1.200, 1.235, WIDE, TAU - WIDE, 0.0, 0.050, 40),
     *[pipe("cab-steel", [at(O, 1.217, a, 0.0), at(O, 1.217, a, HIGH)], 0.019, 8) for a in (WIDE + 0.02, TAU - WIDE - 0.02)],
     *[pipe("cab-seal", [at(O, 1.217, a, 0.05), at(O, 1.217, a, HIGH)], 0.007, 5) for a in (1.75, math.pi, TAU - 1.75)],
+    drum("pane", O, 1.217, 0.05, HIGH, WIDE + 0.02, TAU - WIDE - 0.02, 40),
     pipe("cab-steel", [at(O, 1.135, mix(1.05, TAU - 0.80, k / 30), 0.93) for k in range(31)], 0.017, 8),
     *[pipe("cab-steel", [at(O, 1.135, a, 0.93), at(O, 1.217, a, 0.93)], 0.008, 5) for a in (1.12, 1.9, 2.75, 3.6, 4.4, TAU - 0.87)],
     # Its buttons.
@@ -889,8 +903,11 @@ things["cab"] = [
 ]
 things["cab"] = [q for v in things["cab"] for q in (v if isinstance(v, list) else [v])]
 grip = lambda far: pipe("cab-steel", [at(O, far - 0.045, 0.07, 0.80), at(O, far - 0.045, 0.07, 1.45)], 0.012, 8)
-things["cab-door"] = [*frame_("cab-steel", 1.210, 0.004, WIDE, 0.035, HIGH - 0.03, 0.010)]
-things["shaft-door"] = [*frame_("cab-seal", SHAFT - 0.012, 0.004, WIDE, 0.035, HIGH + 0.10, 0.012)]
+things["cab-door"] = [*frame_("cab-steel", 1.210, 0.004, WIDE, 0.035, HIGH - 0.03, 0.010), drum("pane", O, 1.210, 0.035, HIGH - 0.03, 0.004, WIDE, 8)]
+things["shaft-door"] = [*frame_("cab-seal", SHAFT - 0.012, 0.004, WIDE, 0.035, HIGH + 0.10, 0.012), drum("pane", O, SHAFT - 0.012, 0.035, HIGH + 0.10, 0.004, WIDE, 8)]
+# All panes that stay where they are.
+things["glass"] = []
+glaze = things["glass"].append
 m = at(HUB, LIFT, TURN)
 m = (m[0], m[2])
 # Up there one gets out onto the floor behind it, and down here toward the theater.
@@ -912,11 +929,13 @@ for y, h, of in ((HIGH + 0.13, 0.06, "cab-steel"), (4.45, 0.32, "cab-steel"), (U
 for y0, y1, door in ((0.0, HIGH + 0.13, lower), (UP + 0.04, UP + HIGH + 0.13, upper)):
     # A curb round the glass, and its edges beside the door.
     put(ring_block("cab-steel", m, SHAFT, SHAFT + 0.045, door + WIDE + 0.02, door + TAU - WIDE - 0.02, y0, y0 + 0.10, 40, 0.004))
+    glaze(drum("pane", m, SHAFT + 0.02, y0 + 0.10, y1, door + WIDE + 0.02, door + TAU - WIDE - 0.02, 40))
     for a in (door + WIDE + 0.02, door - WIDE - 0.02):
         put(pipe("cab-steel", [at(m, SHAFT + 0.02, a, y0), at(m, SHAFT + 0.02, a, y1)], 0.024, 8))
     for a in (1.55, 2.62, TAU - 2.62, TAU - 1.55):
         put(pipe("seal", [at(m, SHAFT + 0.02, door + a, y0 + 0.1), at(m, SHAFT + 0.02, door + a, y1)], 0.008, 5))
 for y0, y1 in ((HIGH + 0.19, 4.45), (4.77, UP - 0.30), (UP + HIGH + 0.19, top_ - 0.16)):
+    glaze(drum("pane", m, SHAFT + 0.02, y0, y1, 0.0, TAU, 48))
     for k in range(6):
         a = lower + TAU * (k + 0.5) / 6
         put(pipe("seal", [at(m, SHAFT + 0.02, a, y0), at(m, SHAFT + 0.02, a, y1)], 0.008, 5))
@@ -958,26 +977,30 @@ floors += [
     dict(area=[[-21, 3], [21, 46]], bend=bend(HUB, SLAB, HALL + 0.3, END_AT, TAU - END_AT), **high),
 ]
 for s in (-1, 1):
-    # Glass round where the floor is open. One sees its edges, and what holds it.
+    # Glass round where the floor is open, its edges, and what holds it.
     b0, b1 = sorted((s * OPEN_AT, s * END_AT))
     put(pipe("pane-edge", [at(HUB, SLAB - 0.03, mix(b0, b1, k / 40), UP + 1.08) for k in range(41)], 0.012, 6))
+    glaze(drum("pane", HUB, SLAB - 0.03, UP + 0.04, UP + 1.08, b0, b1, 40))
     put(ring_block("steel", HUB, SLAB - 0.06, SLAB, b0, b1, UP - 0.05, UP + 0.045, 40, 0.004))
     # At the lower end of them it goes across.
     a = s * END_AT
     put(pipe("pane-edge", [at(HUB, SLAB, a, UP + 1.08), at(HUB, HALL, a, UP + 1.08)], 0.012, 6))
+    glaze(cut("pane", HUB, SLAB, HALL, a, UP + 0.04, UP + 1.08, 1))
     put(ring_block("steel", HUB, SLAB, HALL, *sorted((a, a + s * 0.0026)), UP - 0.05, UP + 0.045, 1))
     rail(HUB, SLAB - 0.05, HALL, *sorted((a - s * 0.001, a + s * 0.002)), eyes=[8.0, 1e4])
     # At its other end too, but for the way to the lift.
     a = s * OPEN_AT
     for f0, f1 in ((SLAB, WALL),) if s > 0 else ((SLAB, LIFT - 0.68), (LIFT + 0.68, WALL)):
         put(pipe("pane-edge", [at(HUB, f0, a, UP + 1.08), at(HUB, f1, a, UP + 1.08)], 0.012, 6))
+        glaze(cut("pane", HUB, f0, f1, a, UP + 0.04, UP + 1.08, 1))
         put(ring_block("steel", HUB, f0, f1, *sorted((a, a + s * 0.0026)), UP - 0.05, UP + 0.045, 1))
         rail(HUB, f0 - 0.05, f1, *sorted((a - s * 0.001, a + s * 0.004)), eyes=[8.0, 1e4])
     # And beside the stairs from there to their top.
     put(cut("stone", HUB, WALL, IN, s * TOP_AT, UP, UP + 1.0, -s))
 rail(HUB, HALL - 0.02, HALL + 0.6, MOUTH - 0.1, TAU - MOUTH + 0.1, eyes=[5.0, 1e4])
 ROOF = UP + 6.6
-# Glass all round, in 44 pieces. Only what is between them can be seen.
+# Glass all round, in 44 pieces.
+glaze(drum("pane", HUB, HALL, UP + 0.05, ROOF - 0.05, -WHOLE, WHOLE, 88))
 for k in range(44):
     a = TAU * (k + 0.5) / 44
     put(pipe("seal", [at(HUB, HALL, a, UP), at(HUB, HALL, a, ROOF)], 0.017, 5))
@@ -1029,13 +1052,27 @@ put(plate("terrace", HUB, HALL, 31.0, -WHOLE, WHOLE, UP - 0.02, n))
 for k in range(44):
     put(cloth("joint-pale", line_on(HALL + 0.1, 31.0, TAU * (k + 0.5) / 44, UP - 0.017, 0.022), [0, 1, 0]))
 put(swept("white", HUB, sharp([(31.0, UP - 0.02), (31.0, UP + 0.02), (31.34, UP + 0.02), (31.34, UP - 0.3)]), -WHOLE, WHOLE, n, (-1, 0)))
-for of, fars in (("meadow", (31.3, 34, 37, 41, 46, 52, 60)), ("lawn", (60, 70, 82, 96, 112, 130))):
+for of, fars in (("mulch", (31.3, 33, 35, 37, 39.5)), ("meadow", (39.5, 43, 47, 53, 60)), ("lawn", (60, 70, 82, 96, 112, 130))):
     put(cloth(of, [[at(HUB, far, -WHOLE + TAU * k / n, ground_at(far, TAU * k / n - WHOLE)) for k in range(n + 1)] for far in fars], [0, 1, 0]))
 things["tuft"] = [dict(q, of=dice.choice(["straw", "straw", "straw-b"])) for q in tufts(3, 0.95, 24)]
 things["tuft-b"] = [dict(q, of=dice.choice(["straw", "straw-b"])) for q in tufts(9, 0.80, 20)]
-for k in range(230):
-    a, far = dice.uniform(0, TAU), 31.9 + 13 * dice.random() ** 1.6
-    put(thing(dice.choice(["tuft", "tuft-b"]), at(HUB, far, a, ground_at(far, a) - 0.03), dice.uniform(0, 6)))
+things["rush"] = [dict(q, of=dice.choice(["sage", "sage", "straw-b"])) for q in tufts(14, 1.15, 22)]
+for k, (wide_, high_, of) in enumerate(((0.85, 0.75, ("sage", "sage", "toyon")), (1.05, 1.15, ("toyon", "toyon", "sage")), (0.65, 0.50, ("sage", "straw-b", "sage")))):
+    things[f"shrub-{k}"] = shrub(60 + k, wide_, high_, 63, of=of, size=0.24)
+# Beds all round the terrace, which grow together in drifts, and thin out in the meadow.
+drift = lambda a, far: math.sin(5 * a + 0.3 * far) + math.sin(11 * a - 0.5 * far + 2)
+for k in range(560):
+    a, far = TAU * 0.618034 * k, 31.75 + 8 * dice.random() ** 1.2 if k % 5 else 40 + 16 * dice.random()
+    kinds = ["tuft", "tuft", "tuft-b", "rush"] if drift(a, far) > -0.2 else ["rush", "shrub-0", "shrub-1", "shrub-2", "tuft-b"]
+    put(thing(dice.choice(kinds), at(HUB, far, a, ground_at(far, a) - 0.03), dice.uniform(0, 6)))
+# Benches of wood stand out there, near its edge.
+things["bench-out"] = [
+    *[block("bench-wood", [0, 0.42, 0.095 * (q - 3.5)], [2.40, 0.05, 0.080], 0.006) for q in range(8)],
+    *[block("bench-wood", [x, 0.20, 0], [0.09, 0.39, 0.70], 0.006) for x in (-1.05, 0, 1.05)],
+]
+for k in range(9):
+    a = TAU * (k + 0.35) / 9
+    put(thing("bench-out", at(HUB, 28.6, a, UP - 0.02), -a))
 
 
 def clump(of, seed, w, h, cols=11, rows=6, rough=0.0):
@@ -1059,7 +1096,7 @@ def clump(of, seed, w, h, cols=11, rows=6, rough=0.0):
     return cloth(of, out)
 
 
-def tree(seed, high, wide):
+def tree(seed, high, wide, near=False):
     """An oak or an olive as they stand there: a few limbs, and leaves in clouds."""
     rng = random.Random(seed)
     lean = rng.uniform(-0.3, 0.3)
@@ -1091,11 +1128,35 @@ def tree(seed, high, wide):
         if k % 3 == 0:
             out.append(pipe("bark", [[lean, fork, 0], p], 0.05, 4))
         out.append(spun(clump(rng.choice(["crown", "crown", "crown-b"]), seed * 31 + k, w, h, 14, 7, 0.17), p, rng.uniform(0, 6)))
+        if near:
+            # Leaves that stand out of it all over, so that it does not end in a line.
+            some = []
+            for q in range(53):
+                y = 1 - 1.75 * (q + 0.5) / 53
+                u, s = 2.39996 * q, math.sqrt(max(0, 1 - y * y))
+                way = [s * math.sin(u), y * (1 if y > 0 else 0.62), s * math.cos(u)]
+                long = rng.uniform(0.34, 0.58)
+                by = rng.uniform(0.86, 1.02)
+                some.append(leaflet([p[0] + w * by * way[0], p[1] + h * by * way[1], p[2] + w * by * way[2]], [way[i] + rng.uniform(-0.7, 0.7) for i in range(3)], long, long * 0.55, rng, creased=False))
+            out.append(leaves("crown-leaf", some))
     return out
+
+
+def conifer(seed, high, wide):
+    """A redwood as they stand behind it: one dark spire, in ragged tiers."""
+    rng = random.Random(seed)
+    rows, n, cols = [], 20, 11
+    for j in range(n + 1):
+        t = j / n
+        r = wide * (1 - t) ** 0.85 * (1.0 if j % 2 else 0.62) + 0.02
+        row = [[r * b * math.sin(TAU * k / cols + 0.3 * j), high * (0.10 + 0.90 * t) - (0.35 * r if j % 2 else 0), r * b * math.cos(TAU * k / cols + 0.3 * j)] for k in range(cols) for b in [rng.uniform(0.72, 1.15)]]
+        rows.append(row + [row[0]])
+    return [pipe("bark", [[0, -0.4, 0], [0, high * 0.3, 0]], 0.28, 6), outward(cloth("needles", rows))]
 
 
 for k, (high_, wide_) in enumerate(((6.4, 3.0), (7.8, 3.4), (5.4, 2.8), (8.8, 3.6))):
     things[f"tree-{k}"] = tree(40 + k, high_, wide_)
+    things[f"tree-near-{k}"] = tree(40 + k, high_, wide_, True)
 for k in range(74):
     a = TAU * k / 74 + dice.uniform(-0.05, 0.05)
     # Fewer where one looks out at the ring.
@@ -1103,13 +1164,20 @@ for k in range(74):
     if out_ < 0.42 and k % 4:
         continue
     far = dice.uniform(42, 66) if k % 3 else dice.uniform(36, 44)
-    put(thing(f"tree-{dice.randrange(4)}", at(HUB, far, a, ground_at(far, a)), dice.uniform(0, 6)))
+    put(thing(f"tree-{'near-' if far < 46 else ''}{dice.randrange(4)}", at(HUB, far, a, ground_at(far, a)), dice.uniform(0, 6)))
 
 
 def swept_rows(of, rows, toward):
     return cloth(of, rows, toward)
 
 
+for k in range(4):
+    things[f"conifer-{k}"] = conifer(80 + k, 13 + 2.2 * k, 2.3 + 0.25 * k)
+for k in range(30):
+    a = TAU * (k + dice.uniform(-0.45, 0.45)) / 30
+    far = dice.uniform(64, 84)
+    if abs(math.remainder(a - deg(112), TAU)) > 0.42:
+        put(thing(f"conifer-{dice.randrange(4)}", at(HUB, far, a, ground_at(far, a)), dice.uniform(0, 6)))
 # The woods behind them: nothing but their tops, one before the other.
 for k in range(10):
     things[f"wood-{k}"] = [clump("wood", 300 + k, 5.2 + 0.25 * k, 5.6 - 0.2 * k, 12, 7, 0.09)]
@@ -1152,6 +1220,7 @@ world = dict(
     format=1,
     name="Steve Jobs Theater",
     sky=True,
+    glass="glass",
     materials={k: v for k, v in materials.items()},
     things=things,
     shapes=shapes,
@@ -1179,8 +1248,8 @@ world = dict(
         film=[2.4, 2.4, 2.4],
     ),
     sounds=[
-        dict(name="Keynote", size=[34, 11, 36], ears=[17, 2.2, 18], walls=[[0.35, 0.35], [0.25, 0.3], [0.3, 0.3]], times=[1.0, 0.85, 0.55], wet=0.10, open=False),
-        dict(name="Exhibit", size=[41, 6, 41], ears=[20, 1.6, 20], walls=[[0.8, 0.8], [0.8, 0.7], [0.8, 0.8]], times=[2.2, 1.9, 1.1], wet=0.13, open=False),
+        dict(name="Keynote", size=[34, 11, 36], ears=[17, 2.2, 18], walls=[[0.35, 0.35], [0.25, 0.3], [0.3, 0.3]], times=[0.9, 0.75, 0.5], wet=0.06, open=False, ambience="theater"),
+        dict(name="Exhibit", size=[41, 6, 41], ears=[20, 1.6, 20], walls=[[0.8, 0.8], [0.8, 0.7], [0.8, 0.8]], times=[1.5, 1.2, 0.7], wet=0.07, open=False, ambience="hall"),
     ],
 )
 

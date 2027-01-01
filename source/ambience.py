@@ -2,7 +2,8 @@
 # /// script
 # dependencies = ["numpy", "scipy"]
 # ///
-"""Makes sounds/*.ogg: what Stillwater and the Wave Pool are heard to do by themselves.
+"""Makes sounds/*.ogg: what worlds are heard to do by themselves. Those of Station Square
+are in StationSquare/art.
 
     ./ambience.py <folder for the recordings>
 
@@ -31,8 +32,15 @@ RECORDINGS = {
     "lake": ("614/614299_6501596", "Gentle waves on a lake, by TheFlyFishingFilmmaker"),
     "pines": ("715/715696_97550", "130914 Wind in pine trees, by TRP"),
     "stove": ("525/525253_11431915", "Wood Fire, Inside Stove, by D.jones"),
+    "museum": ("441/441964_5435872", "Atmos Museum quiet MET NYC, by v_hazard"),
+    "vents": ("451/451615_612689", "room tone large convention hall ventilation, by kyles"),
+    "harbour": ("265/265967_4058337", "Bergen harbour, by Refrain"),
+    "station": ("439/439483_2291325", "Berlin Hauptbahnhof, Night Ambience (Quiet), by EpicWizard"),
+    "beach": ("468/468751_1661766", "Waves and general beach ambience, close to Lisbon, by felix.blume"),
+    "gulls": ("517/517678_8140496", "Seagulls by the sea, by TeTeNoise"),
 }
 to = Path(__file__).resolve().parent / "sounds"
+square = to.parent / "StationSquare/art"
 seed = np.random.default_rng(48)
 
 
@@ -124,7 +132,7 @@ def washes(tank):
     return round_and_round(parts)
 
 
-def keep(name, x):
+def keep(name, x, to=to):
     x = x - x.mean(0)
     x = np.concatenate([x, x[:OVER * RATE]])
     peak = abs(x).max()
@@ -152,6 +160,36 @@ def lakeside(folder):
     keep("cabin", fire + level(band(laps + wind, high=600), -57))
 
 
+def steady(x, long=60):
+    """So many seconds of it in which nothing stands out."""
+    each = np.sqrt((x[:len(x) // RATE * RATE].reshape(-1, RATE * 2) ** 2).mean(1))
+    if len(each) <= long:
+        return x
+    most = [np.percentile(each[k:k + long], 98) / np.median(each[k:k + long]) for k in range(len(each) - long)]
+    at = int(np.argmin(most))
+    return x[at * RATE:(at + long) * RATE]
+
+
+def theater(folder):
+    """The Steve Jobs Theater: the air in a hall of stone and glass, and in a dry one with
+    nobody in it. They are hardly heard."""
+    museum = loop(steady(recording(folder, "museum")))
+    vents = loop(steady(recording(folder, "vents")))
+    keep("hall", level(band(museum, low=110, high=5000), -54) + level(band(vents, low=90, high=1800), -58))
+    keep("theater", level(band(vents, low=70, high=900), -56))
+
+
+def station_square(folder):
+    """A town by the sea: its streets, the hall of its station, and the beach."""
+    beach = loop(steady(recording(folder, "beach")))
+    gulls = np.tanh(level(band(loop(steady(recording(folder, "gulls"))), low=300, high=8000), -54) / .05) * .05
+    far = level(band(beach, low=90, high=1400), -56)
+    town = level(band(loop(steady(recording(folder, "harbour"))), low=80, high=6000), -47)
+    keep("boulevard", town + far + gulls * db(-8), square)
+    keep("arcade", level(band(loop(steady(recording(folder, "station"), 52)), low=90, high=5500), -47) + far * db(-4), square)
+    keep("seaside", level(band(beach, low=90, high=7000), -45) + gulls, square)
+
+
 def main():
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
@@ -163,6 +201,8 @@ def main():
     wind = level(band(loop(pines[62 * RATE:122 * RATE]), low=120, high=6000), -54)
     keep("pool", waves + sea + wind)
     lakeside(folder)
+    theater(folder)
+    station_square(folder)
 
 
 main()

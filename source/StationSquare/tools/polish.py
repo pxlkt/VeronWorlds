@@ -25,7 +25,7 @@ def tube(x, y, z):
 def finish():
     for x, y, z in tubes:
         for j in range(4):
-            tube(x, 1.42 + j * 2.68, z)
+            tube(x, 1.36 + j * 2.68, z)
     # Deco brass on each bank of chairs and the aisle lights directly underneath it.
     for row in seats[:8]:
         for j, (x, z) in enumerate(row["at"]):
@@ -45,14 +45,14 @@ def finish():
             if j % 2 == 0:
                 lamp(o + [0, 2.8, 4.4] @ R, [1, 0.42, 0.12], 0.33)
     # Cylindrical night markers for the pool coping, and pale stone coping blocks.
-    for z in [1868.8, 1971.2]:
+    for z in [1869.2, 1970.8]:
         for j in range(20):
             x = -435 + j * 10
             block([x, 0.24, z], [9.9, 0.52, 2.36], ":bone")
             if j % 4 == 1:
                 block([x, 0.55, z], [4.7, 0.16, 0.63], "!ice")
                 lamp([x, 0.93, z + (-2 if z > 1900 else 2)], [0.08, 0.86, 1], 1.22)
-    for x in [-441.2, -238.8]:
+    for x in [-440.8, -239.2]:
         for j in range(10):
             block([x, 0.24, 1875 + j * 10], [2.36, 0.52, 9.9], ":bone")
     # Light grazes the station columns, from below.
@@ -126,7 +126,7 @@ def item(info):
                     r = (4.5 + 1.38 * cos(phi)) * S
                     row.append([r * cos(theta), 1.38 * sin(phi) * S, r * sin(theta)])
                 rows.append(row)
-            shapes.append(dict(shape="cloth", of=mats[1 - i], rows=rows, both=True))
+            shapes.append(dict(shape="cloth", of=mats[1 - i], rows=rows[::-1]))
     info.update(
         items=[
             dict(

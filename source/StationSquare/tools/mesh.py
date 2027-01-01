@@ -62,6 +62,9 @@ def make(p, t, m, g, uv):
     kind = np.where(m[i] == ":sky", 2, np.where(m[i] == ":tower", 1, 0))
     cell = np.floor(center / [74, 85, 74])
     cell[kind == 2] = 0
+    # What is far off is in few pieces.
+    far = (abs(center[:, 0]) > 1150) | (center[:, 2] > 2200) | (g[i] == 1)
+    cell[far] = np.floor(center[far] / 900) + 90
     _, bucket = np.unique(np.c_[kind, cell].astype(int), axis=0, return_inverse=True)
     order = np.argsort(bucket, kind="stable")
     bucket = bucket[order]
@@ -84,35 +87,15 @@ def make(p, t, m, g, uv):
     w[m == ":tower"] = (
         np.floor(p[m == ":tower"].mean(1)[:, 0] / 60) % 11
     ) * 0.081 + 0.07
-    N = np.c_[n, w][i]
+    N = np.load("normals.npy")
+    N = np.concatenate([N, np.broadcast_to(w[:, None, None], (len(w), 3, 1))], 2)[i]
     A = np.c_[u, hand][i]
     attrs = info[i, :7].copy()
     attrs[np.isin(g[i], [773, 774]), 4] = 11
     attrs[np.isin(g[i], [773, 774]), 6] = 80
     M = np.c_[info[i, 7], attrs[:, 4:]]
     indices = np.arange(len(i) * 3).reshape(-1, 3)
-    both = np.isin(
-        m[i],
-        [
-            ":sky",
-            "lime",
-            "laurel",
-            ":leaves",
-            "skylight",
-            "wine",
-            "scarlet",
-            "lemon",
-            "saffron",
-            "bottle",
-            "ochre",
-            ":teal",
-            "patina",
-            "ocean",
-            "sand",
-            "copper",
-            ":brass",
-        ],
-    )
+    both = np.isin(m[i], BOTH)
     idx = np.stack([indices, indices[:, ::-1]], 1)[
         np.c_[np.ones(len(i), bool), both]
     ].reshape(-1, 1)
@@ -129,7 +112,7 @@ def make(p, t, m, g, uv):
         streams = [
             (P.reshape(-1, 3) * 4096, 4),
             (T.reshape(-1, 2) * 2048, 4),
-            (N * 32767, 2),
+            (N.reshape(-1, 4) * 32767, 2),
             (L.reshape(-1, 2) * 65535, 2),
             (A * 127, 1),
             (attrs[:, :4], 1),
@@ -146,7 +129,7 @@ def make(p, t, m, g, uv):
                     v = (v / step).round().clip(-255, 255) * step
                 else:
                     v = (v / step).round() * step
-            if k in [2, 4, 5, 6]:
+            if k in [4, 5, 6]:
                 v = np.repeat(v, 3, 0)
             result += weave(v, size)
         (out / ("mesh-light.gz" if small else "mesh.gz")).write_bytes(

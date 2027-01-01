@@ -24,6 +24,8 @@ pip install -r requirements.txt
 
 It takes less than a minute, works out the light by itself, and leaves `StationSquare.vwf` in this folder.
 
+`python tools/holes.py` looks every way from everywhere one can stand, which takes about 45 seconds. It tells of surfaces seen from behind, surfaces that flicker, looks that leave the world, and things that touch nothing, each with the line that built it. Run it after changing shapes. What it still finds is known: inside the pile of rings, hairlines far off, and windows and paint that lie just in front of what they are on.
+
 With `VERON_ROOT` set to a checkout of [Veron](https://github.com/pxlkt/veron), `tools/render.sh` takes pictures of it in Veron. `tools/thumbnail.py` makes the one for the list out of those.
 
-`art/` has pictures of Veron's own materials and the sound of its pool.
+`art/` has pictures of Veron's own materials and what its three places are heard to do, which `../ambience.py` makes.

@@ -7,14 +7,14 @@ What the worlds here are made from: all of it, so that each can be changed and b
 | Marquee | `Marquee.json`, written by hand |
 | Penthouse | `Penthouse.json`, written by hand |
 | Station Square | [`StationSquare/`](StationSquare), which is built by itself |
-| Steve Jobs Theater | `SteveJobsTheater.py`, `kit.py`, `prints.py` |
+| Steve Jobs Theater | `SteveJobsTheater.py`, `kit.py`, `prints.py`, `sounds/` |
 | Stillwater | `Stillwater.json`, written by hand, and `Stillwater.py`, `furniture.py`, `kit.py`, `sounds/` |
 | Wave Pool | `WavePool.py`, `kit.py`, `prints.py`, `sounds/` |
 
 - `kit.py` has the tools to shape things with, and what stands in more than one world.
 - `furniture.py` is what stands at Stillwater and in its cabin.
 - `prints.py` draws the pictures that only one world is made of, like stone and thatch.
-- `ambience.py` makes `sounds/` from recordings that are in the public domain.
+- `ambience.py` makes `sounds/` and those of Station Square from recordings that are in the public domain.
 
 ## Building one
 

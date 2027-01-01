@@ -13,8 +13,8 @@ python tools/lighting.py | tee checks/light.log
 python tools/materials.py
 python tools/mesh.py | tee checks/mesh.log
 python tools/surround.py
-python tools/ambience.py
-cp art/seaside.ogg baked/
+# ../ambience.py makes them.
+cp art/{boulevard,arcade,seaside}.ogg baked/
 # The picture in the list is the one it has, unless render.sh made another.
 [[ -e thumbnail.png ]] || cp ../../images/StationSquare.png thumbnail.png
 python tools/vwf.py world.json baked thumbnail.png StationSquare.vwf
